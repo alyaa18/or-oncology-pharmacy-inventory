@@ -112,3 +112,20 @@ For transparency, these dataset columns are reproduced by our recomputation with
 - `Valor Consumo Anual 2023-24` = annual consumption x weighted price (max rel diff 0.0).
 - Pooled lead-time statistics: CENABAST n=2,677 mean 28.84 sd 9.04 median 29;
   LICITACION n=416 mean 36.35 sd 10.18 median 39 (exact).
+
+## D-12 - Internal correction: CO2 / waste basis (our bug, not the paper's)
+
+Our first implementation multiplied the reduction in **unmet units** by the paper's factors,
+which are defined **per urgent order avoided**. Corrected:
+
+| Quantity (S2 vs S0) | Earlier (wrong) | Corrected |
+|---|---|---|
+| CO2 avoided | 631,289.73 kg | 4,611.95 kg (95% CI 4,554.80-4,669.10) |
+| Waste avoided | 25,251.59 kg | 184.48 kg (95% CI 182.19-186.76) |
+| S1 CO2 avoided | 594,644.65 kg | 4,508.85 kg (95% CI 4,451.67-4,566.03) |
+| S1 waste avoided | 23,785.79 kg | 180.35 kg (95% CI 178.07-182.64) |
+
+**Reading.** Our earlier CO2 figure of 631,290 kg was a bug; corrected. The paper's definition is
+`(urgent_orders_S0 - urgent_orders_scenario) * factor`. The direction of the finding is
+unchanged - fewer urgent orders still means lower emissions - but the magnitude is about 137
+times smaller.

@@ -102,3 +102,22 @@ Each entry: stage, what was done, checks passed/failed, open issues, commit.
   25 under S1) would degenerate into daily one-unit orders; the order-up-to level is raised to
   `s + EOQ` and flagged (assumption A-09). A no-guard sensitivity is reported in Stage 5.
 - K is uncertain (staff hour cost); sensitivity K x {0.5, 1, 5, 25} is required in Stage 4.
+
+## Stage 3b - Bug fix: CO2 / waste basis
+
+**Done**
+- The sustainability proxies were applied to the drop in unmet *units*. The paper applies them
+  per *urgent order avoided*. kpis.sustainability now computes
+  `(urgent_S0 - urgent_scenario) * factor`; config comments corrected; asserts added inside the
+  function (self-comparison yields 0; value / factor equals the urgent-order difference).
+- Regenerated `results/tables/scenario_sustainability.csv` from the stored per-replication arrays
+  by re-running `run_03` (deterministic seed; all other tables bit-identical).
+
+**Checks**
+- PASS: both asserts fire correctly; scenario KPI and paired tables are unchanged.
+- PASS: S2 vs S0 now 4,611.95 kg CO2 (95% CI 4,554.80-4,669.10) and 184.48 kg waste, versus
+  the previous 631,289.73 kg / 25,251.59 kg.
+
+**Open issues**
+- The constants keep their `*_PER_UNIT_AVOIDED` names to avoid changing the config hash; their
+  comments state that the factor is per urgent order.

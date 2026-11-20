@@ -100,14 +100,22 @@ def subset_kpis(results: dict, mask: np.ndarray) -> pd.DataFrame:
 def sustainability(results: dict, reference: str = "S0",
                    co2_factor: float = config.CO2_KG_PER_UNIT_AVOIDED,
                    waste_factor: float = config.WASTE_KG_PER_UNIT_AVOIDED) -> pd.DataFrame:
-    """Avoided CO2 / waste implied by fewer unmet units than the reference."""
+    """Avoided CO2 / waste implied by fewer urgent orders than the reference.
+
+    The paper's factors are per URGENT ORDER avoided, not per unit of unmet
+    demand: CO2 avoided = (urgent_ref - urgent_scenario) * 50 kg and waste
+    avoided = the same difference * 2 kg.
+    """
     rows = []
     for scenario, arrays in results.items():
+        avoided_orders = results[reference]["urgent_orders"] - arrays["urgent_orders"]
         if scenario == reference:
+            assert np.allclose(avoided_orders, 0.0), "avoided amount must be zero against itself"
             continue
-        diff = results[reference]["unmet_units"] - arrays["unmet_units"]  # units avoided
         for name, factor in [("co2_avoided_kg", co2_factor), ("waste_avoided_kg", waste_factor)]:
-            mean, se, lo, hi = ci95(diff * factor)
+            values = avoided_orders * factor
+            assert np.allclose(values / factor, avoided_orders), "factor must be per urgent order"
+            mean, se, lo, hi = ci95(values)
             rows.append({"scenario": scenario, "reference": reference, "kpi": name,
                          "mean": mean, "se": se, "ci_low": lo, "ci_high": hi})
     return pd.DataFrame(rows)

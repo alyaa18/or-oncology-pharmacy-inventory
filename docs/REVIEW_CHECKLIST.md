@@ -42,8 +42,8 @@ through this list.**
 - [ ] `dpr` is treated as a fraction. The sheet's header says "(%)" but values range from -0.87
       to 6.36 (decision 7).
 - [ ] Urgent-order premium is 0 CLP (no data). Urgent lead time of 3 days is assumed.
-- [ ] The sustainability proxies (50 kg CO2 and 2 kg waste per unit) are the paper's, not
-      measured here.
+- [ ] The sustainability proxies (50 kg CO2 and 2 kg waste per **urgent order avoided**) are the
+      paper's, not measured here.
 - [ ] Initial inventory is the June-2025 snapshot while demand comes from 2023-2024; the two are
       not contemporaneous.
 

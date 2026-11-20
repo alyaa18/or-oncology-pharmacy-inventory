@@ -50,8 +50,8 @@ Tiers: High >= 0.70, Medium 0.40-0.69, Low < 0.40.
 Daily, with empirical lead times, an explicit order pipeline, backorders,
 `IP = on-hand + on-order - backorders`, at least 1,000 replications per scenario, 95%
 confidence intervals, and KPIs: stockout exposure (% days), fill rate, mean replenishment delay,
-urgent orders per year, holding cost, total cost, plus CO2 avoided (50 kg/unit) and waste
-avoided (2 kg/unit).
+urgent orders per year, holding cost, total cost, plus CO2 avoided (50 kg per urgent order
+avoided) and waste avoided (2 kg per urgent order avoided).
 
 Scenarios: **Baseline** (institutional parameters), **Adjusted** (new s and SS, same ordering
 rule), **Risk-informed** (s,Q plus LRI rules).

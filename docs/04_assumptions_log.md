@@ -113,10 +113,14 @@ time. Their premium is 0 CLP by default (no data).
 **Sensitivity.** Not varied; the subset is reported as an additional view, not as the main result.
 
 ### A-14 - Sustainability proxies
-**Statement.** CO2 avoided = 50 kg per unit of unmet demand eliminated; waste avoided = 2 kg
-per unit. Both are the paper's proxies.
-**Reason.** The dataset contains no environmental measurements.
+**Statement.** The factors are per **urgent order avoided**, not per unit of demand:
+CO2 avoided = `(urgent_orders_S0 - urgent_orders_scenario) * 50 kg` and waste avoided = the same
+difference `* 2 kg`. Both factors are the paper's proxies, not measurements.
+**Reason.** The dataset contains no environmental measurements. The paper defines the factors
+against the reduction in urgent orders.
 **Sensitivity.** +/-50% on both factors (Stage 5).
+**History.** An earlier implementation applied the factors to the drop in unmet *units*, which
+overstated CO2 avoided by roughly 137x (631,290 kg instead of 4,612 kg for S2 vs S0). Corrected.
 
 ### A-15 - Simulation size
 **Statement.** 1,000 replications, 60-day warm-up, 365 evaluation days, fixed seed 20260401.

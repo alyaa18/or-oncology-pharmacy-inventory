@@ -80,8 +80,8 @@ EVAL_DAYS = 365
 BLOCK_DAYS = 30                 # monthly demand block bootstrap
 URGENT_LT_DAYS = 3              # assumed lead time of an urgent order
 URGENT_PREMIUM = 0.0            # CLP premium per urgent order (not in dataset)
-CO2_KG_PER_UNIT_AVOIDED = 50.0  # paper's sustainability proxy
-WASTE_KG_PER_UNIT_AVOIDED = 2.0 # paper's waste proxy
+CO2_KG_PER_UNIT_AVOIDED = 50.0  # paper's proxy, applied PER URGENT ORDER avoided
+WASTE_KG_PER_UNIT_AVOIDED = 2.0 # paper's proxy, applied PER URGENT ORDER avoided
 CHUNK_SIZE = 250                # replications per memory chunk
 SEED = 20260401                 # master random seed
 
