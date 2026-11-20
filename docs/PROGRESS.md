@@ -121,3 +121,21 @@ Each entry: stage, what was done, checks passed/failed, open issues, commit.
 **Open issues**
 - The constants keep their `*_PER_UNIT_AVOIDED` names to avoid changing the config hash; their
   comments state that the factor is per urgent order.
+
+## Templates
+
+**Done**
+- Template files created: optimization, goal_programming, scenarios, run_04, run_05, run_all,
+  plotting, excel_export, the three test modules, the three notebooks, README, excel/README,
+  paper/build_paper.py and paper/README.md.
+- Every stub raises NotImplementedError; every module carries PURPOSE / INPUTS / OUTPUTS /
+  DEPENDS ON / USED BY / OWNER and numbered TODOs. Nothing was implemented.
+
+**Checks**
+- PASS: all new Python modules import cleanly (syntax valid); notebooks parse as JSON.
+- PASS: no existing source file modified (only docs/07_task_board.md and this log updated).
+
+**Open issues**
+- The requested TODO(BUG) comment in kpis.py was NOT added: the CO2/waste basis was already
+  corrected in commit 644529c and the code now uses urgent orders, so the comment would be false.
+
