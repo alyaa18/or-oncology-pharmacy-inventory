@@ -1,0 +1,17 @@
+# PURPOSE: Keep generated / environment artefacts out of version control.
+
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Generated data and run artefacts (reproducible from data/raw via scripts/)
+data/processed/
+results/logs/
+
+# Office temp files
+~$*.xlsx
+~$*.docx
+.DS_Store

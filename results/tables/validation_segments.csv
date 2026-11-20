@@ -1,0 +1,10 @@
+segment,n_calc,n_sheet,value_share_calc_pct,value_share_sheet_pct,n_diff,label_agrees
+AX,9,9,24.17,24.17,0,True
+AY,7,7,50.05,50.05,0,True
+AZ,3,4,5.55,6.52,-1,False
+BX,12,12,5.85,5.85,0,True
+BY,6,6,2.93,2.93,0,True
+BZ,11,11,6.19,5.5,0,True
+CX,9,9,1.57,1.57,0,True
+CY,8,8,1.44,1.44,0,True
+CZ,25,24,2.23,1.95,1,False

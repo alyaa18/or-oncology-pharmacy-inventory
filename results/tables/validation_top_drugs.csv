@@ -1,0 +1,5 @@
+drug,found,segment_calc,segment_sheet,segment_paper,lri,lri_tier,z_s2,s_calc,s_paper,ss_calc,ss_paper,s_sheet,ss_sheet,eoq_calc,d_daily,sigma_d,lt_mean
+ALECTINIB 150MG,True,AZ,AZ,,0.7671,High,2.05,966.7,394.0,536.0,53.0,709.3,354.7,2806.0,14.933,48.686,28.84
+DEXAMETASONA FOSFATO CM 4MG VIA ORAL (BLISTER),True,BX,BX,,0.3398,Low,1.96,3378.1,2923.0,587.1,92.0,5889.0,2944.5,6962.0,95.768,55.491,29.14
+LENALIDOMIDA 25MG V.O.,True,BY,BY,AY,0.6,Medium,1.65,1155.3,,328.2,,1279.5,639.8,3347.0,22.125,32.53,37.38
+TEMOZOLOMIDA 140 MG CAPSULA,True,BZ,BZ,AZ,0.672,Medium,1.65,54.2,,26.3,,48.3,24.2,726.0,1.083,3.152,25.67

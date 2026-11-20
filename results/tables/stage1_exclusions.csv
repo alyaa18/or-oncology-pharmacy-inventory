@@ -1,0 +1,8 @@
+code,name_es,nonzero_months,mean_monthly,s_inst,max_stock,exclusion_reason
+101065,CRIZOTINIB 250MG VIA ORAL CAPSULAS,11,32.5,0.0,0.0,institutional reorder point missing/zero
+209040,OXALIPLATINO FA 50 MG/10 ML SOLUCION INYECTABLE,17,149.75,0.0,0.0,institutional reorder point missing/zero
+201039,"CLADRIBRINA 10 MG / 5 ML (5 FA),",2,1.0416666666666667,0.0,0.0,fewer than 6 non-zero demand months
+209135,TEMOZOLOMIDA 250 MG CP,8,5.833333333333333,0.0,0.0,institutional reorder point missing/zero
+201043,CABAZITAXEL 60MG/1.5ML FA,2,0.20833333333333334,6.0,9.0,fewer than 6 non-zero demand months
+101103,DEGARELIX 80 MG POLVO LIOFILIZADO PARA SOLUCION INYECTABLE,7,0.7083333333333334,0.0,0.0,institutional reorder point missing/zero
+101104,DEGARELIX 120 MG POLVO LIOFILIZADO PARA SOLUCION INYECTABLE,1,0.08333333333333333,0.0,0.0,fewer than 6 non-zero demand months
