@@ -6,6 +6,9 @@ submission.
 **Ownership rule:** each person edits only their own files. Shared files (`docs/`, `paper/`,
 `README.md`) are edited by agreement.
 
+**Sign-off tracker:** tick your rows in [`docs/08_owner_checklist.md`](08_owner_checklist.md) -
+that is the file the reviewer checks to see what is still missing.
+
 **Due dates are proposals** agreed at kick-off; change them at the next team meeting rather
 than letting them drift silently.
 
