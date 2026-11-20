@@ -53,7 +53,8 @@ python -c "import pulp; print(pulp.listSolvers(onlyAvailable=True))"
 | `src/orinv/kpis.py` | KPIs, 95% CIs, paired differences, sustainability | A |
 | `src/orinv/optimization.py` | MILP service-factor allocation (S3, S5) - *template* | A |
 | `src/orinv/goal_programming.py` | goal-programming variant (S4) - *template* | A |
-| `src/orinv/scenarios.py` | S3/S4/S5 registration, stress and sensitivity - *template* | A |
+| `src/orinv/scenarios.py` | S3/S4/S5 registration - *template* | A |
+| `src/orinv/stress_sensitivity.py` | stress tests and simulator sensitivities - *template* | B |
 | `src/orinv/plotting.py` | every figure in `results/figures/` - *template* | B |
 | `src/orinv/excel_export.py` | `excel/OR_Results_Workbook.xlsx` - *template* | B |
 | `scripts/run_01_preprocess.py` | data preparation and checks | A |
