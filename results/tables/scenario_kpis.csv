@@ -1,5 +1,5 @@
 label_scenario,scenario,kpi,label,mean,se,ci_low,ci_high,n,unit_factor
-"Baseline (institutional s, fill to max)",S0,stockout_exposure,Stockout exposure (% item-days),0.7019163398692809,0.002751240125383525,0.6965239092235292,0.7073087705150326,1000,100.0
+"Baseline (institutional s, fill to max)",S0,stockout_exposure,Stockout exposure (% item-days),0.8172998477929985,0.0032034987761315023,0.8110209901917808,0.8235787053942162,1000,100.0
 "Baseline (institutional s, fill to max)",S0,fill_rate,Fill rate (%),97.16475331165931,0.01193162515942679,97.14136732634684,97.18813929697178,1000,100.0
 "Baseline (institutional s, fill to max)",S0,mean_lead_time,Mean replenishment delay (days),28.935858680614643,0.024445985444644325,28.88794454914314,28.983772812086148,1000,1.0
 "Baseline (institutional s, fill to max)",S0,urgent_orders,Urgent orders per year,142.331,0.5502837915578208,141.25244376854667,143.4095562314533,1000,1.0
@@ -7,7 +7,7 @@ label_scenario,scenario,kpi,label,mean,se,ci_low,ci_high,n,unit_factor
 "Baseline (institutional s, fill to max)",S0,ordering_cost,Annual ordering cost (CLP),2652650.294750778,2191.911638007487,2648354.147940283,2656946.441561273,1000,1.0
 "Baseline (institutional s, fill to max)",S0,total_cost,Annual total logistic cost (CLP),6987681.426500415,2677.9527462345804,6982432.639117796,6992930.213883035,1000,1.0
 "Baseline (institutional s, fill to max)",S0,unmet_units,Unmet demand (units/year),22297.622952888698,94.76401668351802,22111.885480189,22483.360425588395,1000,1.0
-Adjusted (s = D*L + 1.65*sigma_d*sqrt(L)),S1,stockout_exposure,Stockout exposure (% item-days),0.23946143790849672,0.0017399632706444636,0.23605110989803357,0.24287176591895987,1000,100.0
+Adjusted (s = D*L + 1.65*sigma_d*sqrt(L)),S1,stockout_exposure,Stockout exposure (% item-days),0.27882496194824963,0.0020259846302024573,0.2748540320730528,0.28279589182344644,1000,100.0
 Adjusted (s = D*L + 1.65*sigma_d*sqrt(L)),S1,fill_rate,Fill rate (%),98.67741769562775,0.012113670922607983,98.65367490061944,98.70116049063607,1000,100.0
 Adjusted (s = D*L + 1.65*sigma_d*sqrt(L)),S1,mean_lead_time,Mean replenishment delay (days),28.985515175438405,0.02307029381081294,28.94029739956921,29.0307329513076,1000,1.0
 Adjusted (s = D*L + 1.65*sigma_d*sqrt(L)),S1,urgent_orders,Urgent orders per year,52.154,0.36345616569867734,51.441625915230595,52.86637408476941,1000,1.0
@@ -15,7 +15,7 @@ Adjusted (s = D*L + 1.65*sigma_d*sqrt(L)),S1,holding_cost,Annual holding cost (C
 Adjusted (s = D*L + 1.65*sigma_d*sqrt(L)),S1,ordering_cost,Annual ordering cost (CLP),2764929.440607476,2311.1060526076308,2760399.672744365,2769459.208470587,1000,1.0
 Adjusted (s = D*L + 1.65*sigma_d*sqrt(L)),S1,total_cost,Annual total logistic cost (CLP),6436777.98501701,2987.3177437860036,6430922.84223919,6442633.12779483,1000,1.0
 Adjusted (s = D*L + 1.65*sigma_d*sqrt(L)),S1,unmet_units,Unmet demand (units/year),10404.730020300378,95.89084797705497,10216.78395826535,10592.676082335405,1000,1.0
-Risk-informed (LRI service factors + EOQ),S2,stockout_exposure,Stockout exposure (% item-days),0.22984836601307188,0.0017241131681307814,0.22646910420353555,0.2332276278226082,1000,100.0
+Risk-informed (LRI service factors + EOQ),S2,stockout_exposure,Stockout exposure (% item-days),0.26763165905631653,0.0020075290313851567,0.2636969021548016,0.27156641595783143,1000,100.0
 Risk-informed (LRI service factors + EOQ),S2,fill_rate,Fill rate (%),98.77066367449137,0.0115968967434021,98.7479337568743,98.79339359210844,1000,100.0
 Risk-informed (LRI service factors + EOQ),S2,mean_lead_time,Mean replenishment delay (days),29.029338165662264,0.02309159420315825,28.984078641024073,29.074597690300454,1000,1.0
 Risk-informed (LRI service factors + EOQ),S2,urgent_orders,Urgent orders per year,50.092,0.35883184961245607,49.38868957475958,50.795310425240416,1000,1.0

@@ -235,7 +235,10 @@ def _simulate_one(spec: PolicySpec, demand: np.ndarray, u_lead: np.ndarray, dela
                 urgent_cum += urgent_mask.sum(axis=1)
                 ordering_cum += urgent_premium * urgent_mask.sum(axis=1)
 
-    exposure = stockout_days_item.sum(axis=1) / (n_items * total_days)
+    # stockout_days_item only accumulates during the evaluation window (day >= warmup),
+    # so the exposure must be normalised by the evaluation days only, not total_days.
+    eval_days = total_days - warmup
+    exposure = stockout_days_item.sum(axis=1) / (n_items * eval_days)
     fill_rate = np.where(demand_cum > 0, served_cum / np.maximum(demand_cum, 1e-12), 1.0)
     mean_lt = np.where(lead_count > 0, lead_sum / np.maximum(lead_count, 1), 0.0)
 
