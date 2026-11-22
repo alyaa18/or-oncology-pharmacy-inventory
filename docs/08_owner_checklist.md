@@ -32,7 +32,7 @@ raises `NotImplementedError` and must be replaced by real code.
 | A13 | Model formulation document | `docs/02_model_formulation.md` | sets, parameters, objective and constraints match the code | [x] | 2026-11-20 | |
 | A14 | MILP service-factor allocation (S3) | `src/orinv/optimization.py` | solver prints `Optimal`; budget respected; z in `Z_MENU` | [x] | 2026-11-22 | S3+S5 Optimal; obj 316.0 vs S2 1172.0; budget binding |
 | A15 | Goal programming (S4) | `src/orinv/goal_programming.py` | both weight sets solve; W1 becomes S4, W2 reported as sensitivity | [x] | 2026-11-22 | Upgrade 2: lt-aware basis + budget, exact lexicographic tie-break; W1=W2, z = S5, dev 0 |
-| A16 | **S3/S4/S5 registration** *(template)* | `src/orinv/scenarios.py` | `build_scenarios()` returns specs for S3, S4 and S5 | [ ] | | 1 stub, TODO 1-4 |
+| A16 | S3/S4/S5 registration | `src/orinv/scenarios.py` | `build_scenarios()` returns specs for S3, S4 and S5 | [x] | 2026-11-22 | returns S0/S2 too; CRN bit-identical to run_03; W2 kept in info |
 | A17 | **Solve and simulate S3/S4/S5** *(template)* | `scripts/run_04_optimize.py` | `results/tables/allocation.csv` exists with z_S2, z_S3, z_S4, z_S5 | [ ] | | 1 stub, TODO 1-10 |
 | A18 | **Solver and budget tests** *(template)* | `tests/test_optimization.py` | `python -m pytest tests/test_optimization.py` passes | [ ] | | 4 stubs, TODO 1-7 |
 | A19 | **Row appended to the experiment log** | `docs/06_experiment_log.md` | one row per optimisation run with config hash + seed | [ ] | | currently one row (stage 3) |
