@@ -30,7 +30,7 @@ raises `NotImplementedError` and must be replaced by real code.
 | A11 | Scenario simulation S0/S1/S2 | `scripts/run_03_simulate.py` | `results/run_03_results.npz` exists; paper direction holds | [x] | 2026-11-20 | |
 | A12 | Discrepancy log | `docs/05_discrepancy_log.md` | D-01..D-12 all have old vs new values | [x] | 2026-11-20 | |
 | A13 | Model formulation document | `docs/02_model_formulation.md` | sets, parameters, objective and constraints match the code | [x] | 2026-11-20 | |
-| A14 | **MILP service-factor allocation (S3)** *(template)* | `src/orinv/optimization.py` | solver prints `Optimal`; budget respected; z in `Z_MENU` | [ ] | | 3 stubs, TODO 1-11 |
+| A14 | MILP service-factor allocation (S3) | `src/orinv/optimization.py` | solver prints `Optimal`; budget respected; z in `Z_MENU` | [x] | 2026-11-22 | S3+S5 Optimal; obj 316.0 vs S2 1172.0; budget binding |
 | A15 | **Goal programming (S4)** *(template)* | `src/orinv/goal_programming.py` | both weight sets solve; W1 becomes S4, W2 reported as sensitivity | [ ] | | 1 stub, TODO 1-10 |
 | A16 | **S3/S4/S5 registration** *(template)* | `src/orinv/scenarios.py` | `build_scenarios()` returns specs for S3, S4 and S5 | [ ] | | 1 stub, TODO 1-4 |
 | A17 | **Solve and simulate S3/S4/S5** *(template)* | `scripts/run_04_optimize.py` | `results/tables/allocation.csv` exists with z_S2, z_S3, z_S4, z_S5 | [ ] | | 1 stub, TODO 1-10 |
