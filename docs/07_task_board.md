@@ -25,7 +25,7 @@ than letting them drift silently.
 | Simulator and KPI definitions (`simulation.py`, `kpis.py`, `run_03`) | A | done | week 3 |
 | Scenario design S0/S1/S2 and common random numbers | A | done | week 3 |
 | MILP service-factor allocation S3 (`optimization.py`) | A | done | week 4 |
-| Goal programming S4 (`goal_programming.py`) - *template* | A | todo | week 4 |
+| Goal programming S4 (`goal_programming.py`) | A | done | week 4 |
 | S5 lead-time-aware MILP and S3/S4/S5 registration (`scenarios.py`) - *template* | A | todo | week 4 |
 | Solve and simulate S3/S4/S5 (`scripts/run_04_optimize.py`) - *template* | A | todo | week 4 |
 | Solver and budget tests (`tests/test_optimization.py`) - *template* | A | todo | week 4 |

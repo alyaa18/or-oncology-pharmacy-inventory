@@ -23,6 +23,7 @@ the end and are mirrored in `docs/REVIEW_CHECKLIST.md`.
 | 14 | Stress tests: LT x1.5 and 5% chance of +60 days | Tests the two failure modes that matter for oncology (systematic and sporadic delays) |
 | 15 | K sensitivity multipliers 0.5 / 1 / 5 / 25 | K is the least certain parameter; x25 tests the value implied by the paper's EOQ |
 | 16 | Excel workbook uses live formulas for EOQ and s | Lets the reader audit the arithmetic inside Excel |
+| 17 | S4 (goal programme) uses the lead-time-aware sigma basis and budget, and a lexicographic tie-breaker | Matches S5's uncertainty basis; the expected fill-rate goals are met with zero deviation under EOQ-sized cycles, so `1e-6 * sum w_i*N_i*ES_ik*x_ik` (realised as an exact two-stage solve) deterministically selects the min-shortage allocation instead of an arbitrary solver vertex |
 
 ## Open questions (for the human authors)
 

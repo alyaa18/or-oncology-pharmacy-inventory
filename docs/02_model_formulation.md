@@ -62,6 +62,10 @@ before solving (CBC conditioning).
 
 ## Our modification 2 - goal programming (S4)
 
+S4 uses the **lead-time-aware uncertainty basis** (as S5):
+`sigma_i = sqrt(L_i * sigma_d,i^2 + D_i^2 * sigma_L,i^2)`, and the budget is the S2
+safety-stock value under that same basis, `B = sum_i p_i z_i^S2 sigma_i`.
+
 Deviations `d1-, d2-, d3+` (all >= 0):
 
     G1:  fill rate of A-class items      >= 0.97   ->  sum_{i in A} D_i*(1 - ES_i/Q_i) + d1- >= 0.97 * sum_{i in A} D_i
@@ -72,6 +76,19 @@ Two weight sets are solved and both reported:
 - **W1 (balanced):** minimise `100*d1-/target1 + 100*d2-/target2 + d3+/B`.
 - **W2 (service-first):** minimise `1000*d1-/target1 + 500*d2-/target2 + d3+/B`.
 The first becomes scenario S4; the second is reported as a sensitivity.
+
+With EOQ-sized cycles the expected per-cycle fill rates are ~99.8%, so the three goals
+are typically met with **zero deviation**, leaving many optimal allocations. Both weight
+sets therefore carry a **lexicographic tie-breaker**, adding
+`1e-6 * sum_i sum_k w_i * N_i * ES_ik * x_ik` (the S3/S5 objective, on the same lt-aware
+basis) to the deviation objective. Among zero-deviation solutions the solver then
+deterministically selects the allocation with the smallest weighted expected shortage
+(service goes to high-risk / high-weight items first) instead of an arbitrary vertex; the
+coefficient is small enough that it can never outweigh a real goal deviation. In code the
+term is realised as an **exact two-stage lexicographic solve** (stage 1 minimises the
+weighted deviations; stage 2 holds them at that optimum and minimises the shortage term),
+because CBC's cutoff granularity (~1e-7) cannot resolve differences of the 1e-6-scaled term
+in a single pass.
 
 The safety factor is again chosen from the menu: `z_i = sum_k z_k x_ik`, `sum_k x_ik = 1`,
 `x_ik in {0,1}`.
