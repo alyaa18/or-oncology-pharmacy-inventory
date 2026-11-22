@@ -614,5 +614,83 @@
   "fmt": "{}",
   "value": 20260401.0,
   "text": "20260401"
+ },
+ {
+  "kind": "table",
+  "table": "comparison_kpis.csv",
+  "column": "mean",
+  "agg": "first",
+  "filters": {
+   "scenario": "S0",
+   "kpi": "fill_rate"
+  },
+  "fmt": "{:.2f}",
+  "value": 97.16475331165933,
+  "text": "97.16"
+ },
+ {
+  "kind": "table",
+  "table": "comparison_kpis.csv",
+  "column": "mean",
+  "agg": "first",
+  "filters": {
+   "scenario": "S2",
+   "kpi": "fill_rate"
+  },
+  "fmt": "{:.2f}",
+  "value": 98.77066367449136,
+  "text": "98.77"
+ },
+ {
+  "kind": "table",
+  "table": "comparison_kpis.csv",
+  "column": "mean",
+  "agg": "first",
+  "filters": {
+   "scenario": "S2",
+   "kpi": "urgent_orders"
+  },
+  "fmt": "{:,.1f}",
+  "value": 50.092,
+  "text": "50.1"
+ },
+ {
+  "kind": "table",
+  "table": "comparison_kpis.csv",
+  "column": "mean",
+  "agg": "first",
+  "filters": {
+   "scenario": "S5",
+   "kpi": "urgent_orders"
+  },
+  "fmt": "{:,.1f}",
+  "value": 6.807,
+  "text": "6.8"
+ },
+ {
+  "kind": "table",
+  "table": "comparison_kpis.csv",
+  "column": "mean",
+  "agg": "first",
+  "filters": {
+   "scenario": "S2",
+   "kpi": "total_cost"
+  },
+  "fmt": "{:,.0f}",
+  "value": 6464060.431773335,
+  "text": "6,464,060"
+ },
+ {
+  "kind": "table",
+  "table": "comparison_kpis.csv",
+  "column": "mean",
+  "agg": "first",
+  "filters": {
+   "scenario": "S5",
+   "kpi": "total_cost"
+  },
+  "fmt": "{:,.0f}",
+  "value": 7488507.303313017,
+  "text": "7,488,507"
  }
 ]

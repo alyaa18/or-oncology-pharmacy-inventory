@@ -1,6 +1,6 @@
  Risk-informed inventory control for a public oncology pharmacy: reproducing a published framework and testing a budget-constrained optimisation of service levels
 
-**Author(s):** [TODO: author name(s)]   **Course:** Operations Research in Healthcare   **Instructor:** [TODO: instructor name]   **Date:** [TODO: submission date]
+**Author(s):** Project team   **Course:** Operations Research in Healthcare   **Instructor:** Course staff   **Date:** 22 November 2026
 
 # Abstract
 
@@ -138,7 +138,22 @@ For Z-class drugs the sample mean and standard deviation are distorted by a few 
 
 # 5 Our modification
 
-[SECTION FOR A] MILP for the allocation of service factors (sets, parameters, variables, objective, budget constraint, assertions) and the goal programme. The formulation is already written in docs/02_model_formulation.md; the code is in src/orinv/optimization.py and goal_programming.py; the allocation is in results/tables/allocation.csv.
+The reference policy assigns a service factor from a fixed segment-and-risk lookup. Our first modification chooses a service factor for each modelled drug from a discrete menu. Let I be the drug set and K the service-factor choices. For each drug i and choice k, x_ik is binary and equals one when that choice is selected. The expected shortage per replenishment cycle is estimated using the normal loss function G(z) = phi(z) - z[1 - Phi(z)]. We weight expected shortages by the drug-priority weight and expected annual order frequency.
+
+```
+minimise  sum_i sum_k  w_i * N_i * sigma_i * G(z_k) * x_ik
+subject to  sum_k x_ik = 1                                      for every drug i
+            sum_i sum_k p_i * z_k * sigma_i * x_ik <= B
+            x_ik in {0, 1}
+
+B = sum_i p_i * z_i(S2) * sigma_i
+S3: sigma_i = sigma_d,i * sqrt(L_i)
+S5: sigma_i = sqrt(L_i * sigma_d,i^2 + D_i^2 * sigma_L,i^2)
+```
+
+Here p_i is unit price, D_i and sigma_d,i are daily demand mean and standard deviation, L_i and sigma_L,i are empirical lead-time mean and standard deviation, N_i = Da_i / Q_i is the expected number of annual orders, and w_i combines ABC priority with the Logistic Risk Index. The budget B equals the safety-stock value under S2 on the corresponding uncertainty basis. The model checks that the S2 assignment is feasible and that the optimised objective is no worse than that assignment. S3 uses the paper's demand-uncertainty basis; S5 accounts for both demand and lead-time variability.
+
+The second modification, S4, is a goal programme on the lead-time-aware basis. It selects the same binary service-factor assignments while penalising shortfalls from the target fill rates for the ABC-A group and the full portfolio, as well as any safety-stock budget overrun. Two weight sets are reported. Since the goals can be met by multiple assignments, an exact two-stage lexicographic solve first minimises goal deviations and then minimises weighted expected shortage among those solutions. Each selected assignment is converted to a reorder point using its service factor and simulated with the same random streams as the baseline scenarios.
 
 # 6 Data and experimental set-up
 
@@ -223,29 +238,192 @@ The project records 17 modelling assumptions; Table 8 lists them and Appendix A 
 
 # 7 Results
 
-[SECTION FOR A] Validation, scenario comparison with confidence intervals, stress tests and sensitivity, each with a table. Tables already available in results/tables: scenario_kpis, comparison_paired_vs_S2, comparison_subset, comparison_sustainability, comparison_fill_by_segment, allocation, stress_tests, sensitivity (all scenarios S0-S5). Figures already available in results/figures: fig_kpi_bars, fig_stockout_boxplot, fig_cost_fill_scatter, fig_convergence, fig_fill_by_segment, fig_allocation, fig_allocation_by_abc, fig_stress_*, fig_sens_*.
+The baseline validation broadly reproduces the dataset's ABC-XYZ labels, with disagreement concentrated at the AZ/CZ boundary. The published segment counts are not reproduced (D-01). The simulation comparison below reports means and 95% confidence intervals for the portfolio KPIs; paired differences use common random numbers.
+
+*Table 9. Portfolio results by scenario (means and 95% confidence intervals)*
+
+| Scenario | KPI | Mean | 95% CI low | 95% CI high |
+|---|---|---|---|---|
+| S0 | Stockout exposure (% item-days) | 0.7019163398692809 | 0.6965239092235292 | 0.7073087705150326 |
+| S0 | Fill rate (%) | 97.16475331165933 | 97.14136732634684 | 97.18813929697178 |
+| S0 | Urgent orders per year | 142.331 | 141.25244376854667 | 143.4095562314533 |
+| S0 | Annual total logistic cost (CLP) | 6987681.426500415 | 6982432.639117796 | 6992930.213883035 |
+| S0 | Unmet demand (units/year) | 22297.622952888694 | 22111.885480189 | 22483.360425588395 |
+| S1 | Stockout exposure (% item-days) | 0.2394614379084967 | 0.2360511098980335 | 0.2428717659189598 |
+| S1 | Fill rate (%) | 98.67741769562777 | 98.65367490061944 | 98.70116049063608 |
+| S1 | Urgent orders per year | 52.154 | 51.4416259152306 | 52.86637408476941 |
+| S1 | Annual total logistic cost (CLP) | 6436777.98501701 | 6430922.84223919 | 6442633.12779483 |
+| S1 | Unmet demand (units/year) | 10404.730020300378 | 10216.78395826535 | 10592.676082335403 |
+| S2 | Stockout exposure (% item-days) | 0.2298483660130718 | 0.2264691042035355 | 0.2332276278226082 |
+| S2 | Fill rate (%) | 98.77066367449136 | 98.7479337568743 | 98.79339359210844 |
+| S2 | Urgent orders per year | 50.092 | 49.38868957475958 | 50.795310425240416 |
+| S2 | Annual total logistic cost (CLP) | 6464060.431773335 | 6458492.527286223 | 6469628.336260446 |
+| S2 | Unmet demand (units/year) | 9671.82844621694 | 9491.830434015406 | 9851.826458418476 |
+| S3 | Stockout exposure (% item-days) | 0.1545176470588235 | 0.1517855459404189 | 0.1572497481772281 |
+| S3 | Fill rate (%) | 99.0290799985235 | 99.00903833215496 | 99.04912166489204 |
+| S3 | Urgent orders per year | 34.277 | 33.69146983318547 | 34.86253016681453 |
+| S3 | Annual total logistic cost (CLP) | 6600041.926994868 | 6594340.026445844 | 6605743.827543891 |
+| S3 | Unmet demand (units/year) | 7638.216872833204 | 7479.813353170522 | 7796.620392495886 |
+| S4 | Stockout exposure (% item-days) | 0.028073202614379 | 0.0265575281215386 | 0.0295888771072195 |
+| S4 | Fill rate (%) | 99.98603661565262 | 99.98465625615285 | 99.9874169751524 |
+| S4 | Urgent orders per year | 6.807 | 6.465396531089669 | 7.148603468910332 |
+| S4 | Annual total logistic cost (CLP) | 7488507.303313017 | 7482848.939459822 | 7494165.667166212 |
+| S4 | Unmet demand (units/year) | 109.99432364557111 | 99.1063254290554 | 120.88232186208684 |
+| S5 | Stockout exposure (% item-days) | 0.028073202614379 | 0.0265575281215386 | 0.0295888771072195 |
+| S5 | Fill rate (%) | 99.98603661565262 | 99.98465625615285 | 99.9874169751524 |
+| S5 | Urgent orders per year | 6.807 | 6.465396531089669 | 7.148603468910332 |
+| S5 | Annual total logistic cost (CLP) | 7488507.303313017 | 7482848.939459822 | 7494165.667166212 |
+| S5 | Unmet demand (units/year) | 109.99432364557111 | 99.1063254290554 | 120.88232186208684 |
+
+Relative to S2, S3 reduces shortages and urgent orders with a modest increase in total cost. S4 and S5 achieve substantially fewer shortages and urgent orders, but at higher total cost. The goal-programming and lead-time-aware MILP allocations coincide in the reported run; therefore their simulated results are the same. These are portfolio trade-offs, not evidence that one policy is universally preferable.
+
+![Figure 3. Mean portfolio KPIs and 95% confidence intervals by scenario.](figures/fig_kpi_bars.png)
+
+*Figure 3. Mean portfolio KPIs and 95% confidence intervals by scenario.*
+
+![Figure 4. Per-drug service-factor allocations under the paper rule and optimisation.](figures/fig_allocation.png)
+
+*Figure 4. Per-drug service-factor allocations under the paper rule and optimisation.*
+
+The stress analysis covers S0, S2, S3 and S5. Longer lead times and random long delays worsen service and increase urgent-order requirements, with the size of the effect depending on the policy. Sensitivity results for urgent-order lead time and the sustainability proxy factors are also generated; the tables are retained in results/tables for inspection.
+
+*Table 10. Stress-test results for fill rate and urgent orders*
+
+| Scenario | Stress variant | KPI | Mean | 95% CI low | 95% CI high |
+|---|---|---|---|---|---|
+| S0 | base | fill_rate | 97.16475331165933 | 97.14136732634684 | 97.18813929697178 |
+| S0 | base | urgent_orders | 142.331 | 141.25244376854667 | 143.4095562314533 |
+| S2 | base | fill_rate | 98.77066571151532 | 98.74793575488438 | 98.79339566814627 |
+| S2 | base | urgent_orders | 50.094 | 49.39061951596044 | 50.79738048403957 |
+| S3 | base | fill_rate | 99.0290799985235 | 99.00903833215496 | 99.04912166489204 |
+| S3 | base | urgent_orders | 34.277 | 33.69146983318547 | 34.86253016681453 |
+| S5 | base | fill_rate | 99.98603648655842 | 99.98465611448393 | 99.98741685863293 |
+| S5 | base | urgent_orders | 6.807 | 6.465396531089669 | 7.148603468910332 |
+| S0 | lt_x1.5 | fill_rate | 95.34324324496396 | 95.3130571178278 | 95.37342937210016 |
+| S0 | lt_x1.5 | urgent_orders | 299.798 | 297.98239318478335 | 301.61360681521666 |
+| S2 | lt_x1.5 | fill_rate | 92.85385247237748 | 92.80270992784372 | 92.90499501691124 |
+| S2 | lt_x1.5 | urgent_orders | 303.955 | 302.17126517411106 | 305.7387348258889 |
+| S3 | lt_x1.5 | fill_rate | 93.64148271864735 | 93.59204729361784 | 93.69091814367688 |
+| S3 | lt_x1.5 | urgent_orders | 248.282 | 246.66838989846948 | 249.8956101015305 |
+| S5 | lt_x1.5 | fill_rate | 98.2702011399351 | 98.24712497215098 | 98.2932773077192 |
+| S5 | lt_x1.5 | urgent_orders | 103.874 | 102.73191747265898 | 105.016082527341 |
+| S0 | delay_60d | fill_rate | 96.4295593242411 | 96.3901989605235 | 96.46891968795867 |
+| S0 | delay_60d | urgent_orders | 205.562 | 203.59763737486875 | 207.52636262513127 |
+| S2 | delay_60d | fill_rate | 96.91668577103324 | 96.838084641748 | 96.99528690031846 |
+| S2 | delay_60d | urgent_orders | 135.615 | 133.46809166048985 | 137.76190833951017 |
+| S3 | delay_60d | fill_rate | 97.4208528153916 | 97.35089212909118 | 97.49081350169205 |
+| S3 | delay_60d | urgent_orders | 112.051 | 110.1313887572423 | 113.9706112427577 |
+| S5 | delay_60d | fill_rate | 99.14412792239504 | 99.1112733910942 | 99.17698245369586 |
+| S5 | delay_60d | urgent_orders | 67.502 | 65.94169752764445 | 69.06230247235554 |
+
+![Figure 5. Fill rate under baseline and stressed lead-time conditions.](figures/fig_stress_fill_rate.png)
+
+*Figure 5. Fill rate under baseline and stressed lead-time conditions.*
+
+Changing K affects both the order quantity and ordering cost, and the optimiser is re-solved for each K level. The sensitivity table reports the resulting fill-rate and total-cost distributions; the uncertain interpretation of K should be resolved with the data owner before treating the cost ranking as a recommendation.
+
+*Table 11. Sensitivity of service and total cost to ordering cost K*
+
+| Scenario | K sensitivity | KPI | Mean | 95% CI low | 95% CI high |
+|---|---|---|---|---|---|
+| S0 | K_x0.5 | fill_rate | 96.5769256336597 | 96.55418684470162 | 96.59966442261778 |
+| S0 | K_x0.5 | total_cost | 5288127.425535473 | 5284675.856767905 | 5291578.994303041 |
+| S1 | K_x0.5 | fill_rate | 98.53810856140106 | 98.51751429823018 | 98.55870282457194 |
+| S1 | K_x0.5 | total_cost | 4746113.7087011365 | 4742282.583733164 | 4749944.833669109 |
+| S2 | K_x0.5 | fill_rate | 98.65809135923216 | 98.63888585640008 | 98.6772968620642 |
+| S2 | K_x0.5 | total_cost | 4777759.67156216 | 4774014.522685439 | 4781504.820438881 |
+| S3 | K_x0.5 | fill_rate | 98.883199972728 | 98.86578500944238 | 98.90061493601364 |
+| S3 | K_x0.5 | total_cost | 4911870.644988206 | 4908063.276116319 | 4915678.013860093 |
+| S4 | K_x0.5 | fill_rate | 99.98300232984128 | 99.9814394895056 | 99.98456517017696 |
+| S4 | K_x0.5 | total_cost | 5788867.983909437 | 5784826.7691536285 | 5792909.198665246 |
+| S5 | K_x0.5 | fill_rate | 99.98300232984128 | 99.9814394895056 | 99.98456517017696 |
+| S5 | K_x0.5 | total_cost | 5788867.983909437 | 5784826.7691536285 | 5792909.198665246 |
+| S0 | K_x1 | fill_rate | 97.16475331165933 | 97.14136732634684 | 97.18813929697178 |
+| S0 | K_x1 | total_cost | 6987681.374270212 | 6982432.586564038 | 6992930.161976386 |
+| S1 | K_x1 | fill_rate | 98.6774201137454 | 98.653677369239 | 98.70116285825183 |
+| S1 | K_x1 | total_cost | 6436776.5089870775 | 6430921.494368845 | 6442631.52360531 |
+| S2 | K_x1 | fill_rate | 98.77066571151532 | 98.74793575488438 | 98.79339566814627 |
+| S2 | K_x1 | total_cost | 6464061.809196359 | 6458493.779716088 | 6469629.838676629 |
+| S3 | K_x1 | fill_rate | 99.0290799985235 | 99.00903833215496 | 99.04912166489204 |
+| S3 | K_x1 | total_cost | 6600041.863868959 | 6594339.959202504 | 6605743.768535415 |
+| S4 | K_x1 | fill_rate | 99.98603648655842 | 99.98465611448393 | 99.98741685863293 |
+| S4 | K_x1 | total_cost | 7488507.244510802 | 7482848.88226298 | 7494165.606758625 |
+| S5 | K_x1 | fill_rate | 99.98603648655842 | 99.98465611448393 | 99.98741685863293 |
+| S5 | K_x1 | total_cost | 7488507.244510802 | 7482848.88226298 | 7494165.606758625 |
+| S0 | K_x5 | fill_rate | 98.40221944267851 | 98.38090014784925 | 98.42353873750784 |
+| S0 | K_x5 | total_cost | 15619198.803255515 | 15601660.28017559 | 15636737.32633544 |
+| S1 | K_x5 | fill_rate | 99.31452468412718 | 99.29678227437805 | 99.33226709387633 |
+| S1 | K_x5 | total_cost | 15397544.918540183 | 15378899.49001962 | 15416190.347060746 |
+| S2 | K_x5 | fill_rate | 99.37863229264408 | 99.3608076853092 | 99.39645689997896 |
+| S2 | K_x5 | total_cost | 15376436.342159877 | 15357508.75002151 | 15395363.93429824 |
+| S3 | K_x5 | fill_rate | 99.49788628283405 | 99.48195513849124 | 99.51381742717685 |
+| S3 | K_x5 | total_cost | 15365459.378062014 | 15347073.589802723 | 15383845.166321304 |
+| S4 | K_x5 | fill_rate | 99.98946242274415 | 99.98821868240452 | 99.99070616308384 |
+| S4 | K_x5 | total_cost | 16172071.326936118 | 16154362.001810985 | 16189780.652061252 |
+| S5 | K_x5 | fill_rate | 99.98946242274415 | 99.98821868240452 | 99.99070616308384 |
+| S5 | K_x5 | total_cost | 16172071.326936118 | 16154362.001810985 | 16189780.652061252 |
+| S0 | K_x25 | fill_rate | 98.96283469951194 | 98.94184445774948 | 98.9838249412744 |
+| S0 | K_x25 | total_cost | 44530639.26484679 | 44453327.37359131 | 44607951.15610226 |
+| S1 | K_x25 | fill_rate | 99.66144502221108 | 99.64884167018263 | 99.67404837423952 |
+| S1 | K_x25 | total_cost | 44849227.09119963 | 44765941.00990421 | 44932513.172495045 |
+| S2 | K_x25 | fill_rate | 99.67571129685032 | 99.66337710414923 | 99.6880454895514 |
+| S2 | K_x25 | total_cost | 44730500.20836635 | 44646946.10121431 | 44814054.31551839 |
+| S3 | K_x25 | fill_rate | 99.75312183642718 | 99.74235926885872 | 99.76388440399565 |
+| S3 | K_x25 | total_cost | 43890546.3421094 | 43808459.058091 | 43972633.626127794 |
+| S4 | K_x25 | fill_rate | 99.98990793063852 | 99.98869161522386 | 99.9911242460532 |
+| S4 | K_x25 | total_cost | 43687359.322472215 | 43607467.37008541 | 43767251.27485902 |
+| S5 | K_x25 | fill_rate | 99.98990793063852 | 99.98869161522386 | 99.9911242460532 |
+| S5 | K_x25 | total_cost | 43687359.322472215 | 43607467.37008541 | 43767251.27485902 |
+
+![Figure 6. Annual total cost across ordering-cost sensitivity levels.](figures/fig_sens_K_total_cost.png)
+
+*Figure 6. Annual total cost across ordering-cost sensitivity levels.*
 
 # 8 Discussion
 
-[SECTION FOR A] Operations Research view (service versus cost trade-off), healthcare view (treatment continuity, urgent orders, sustainability proxy) and limitations.
+From an Operations Research perspective, the optimisation makes the allocation trade-off explicit: a fixed safety-stock value can be redistributed toward drugs with higher expected shortage impact. The simulation indicates that lower unmet demand and fewer urgent orders can require higher holding and total logistics cost. The goal programme's service targets are policy choices, not clinical thresholds established by this dataset.
+
+From a healthcare perspective, fewer stockout days and urgent purchases may support more reliable availability of oncology medicines. The model does not observe patient outcomes or treatment delays, so availability metrics cannot be interpreted as measured clinical benefit. The CO2 and waste results are linear proxies based on urgent orders avoided, not measured environmental impacts.
+
+Important limitations include uncertain ordering-cost interpretation; incomplete free-text event matching; the mismatch between the June 2025 inventory snapshot and 2023-2024 demand; proxy assumptions for demand and urgent replenishment; and discrepancies between the source paper and dataset. The results are therefore a reproducible decision-support comparison, not a validated operational prescription.
 
 # 9 Comparison with the original paper
 
-[SECTION FOR A] What reproduces, what does not, and the discrepancy log (docs/05_discrepancy_log.md) as a table.
+The project reproduces pooled lead-time statistics and most dataset segment labels, but several published portfolio counts and item-level parameter values cannot be reconstructed from the supplied workbooks using the documented formulas. We report these differences rather than calibrating inputs to force agreement. The full discrepancy log is summarised below.
+
+*Table 12. Summary of discrepancies between the paper, dataset, and recomputation*
+
+| ID | Discrepancy | Finding |
+|---|---|---|
+| D-01 | ABC-XYZ segment counts (paper Table 4) | The sheet's own labels are reproducible: recomputing ABC (80%/95% cumulative value) and XYZ (CV 0.25/0.50) reproduces the sheet for 88 of 90 selected items (97.8%); the two differences are one AZ/CZ boundary swap caused by the exact A-threshold. The paper's Table 4 (78 A-class items out of 97) is incompatible with any 80/20 ABC rule and cannot be reproduced. All results use the dataset's labels (`abc`, `xyz`); the paper's counts are reported as non-reproducible. |
+| D-02 | Alectinib (paper: s = 394, SS = 53) | The sheet's `Stock de seguridad recalculado` (354.7) is about 0.76 months of demand, not `Z*sigma_d*sqrt(L)`. Our SS uses the empirical lead time (28.84 days) and the Z-class demand proxy, giving 536. The paper's 53 is two orders of magnitude below the sheet's own value. The paper's s/SS values are not reproducible from the dataset; ours are consistent with the formulas and the data. |
+| D-03 | Dexamethasone 4 mg (paper: s = 2923, SS = 92) | Our reorder point (3,378) is much closer to the paper's 2,923 than the sheet's 5,889, which is reassuring for the lead-time term; the safety stocks still differ by an order of magnitude (587 vs 92). |
+| D-04 | Segment labels of two headline drugs | Reproducible from the sheet; not from the paper. |
+| D-05 | Paper Table 6 sums to 91, not 97 | See the discrepancy log for details. |
+| D-06 | "28 evaluated drugs" vs 3 drugs in Tables 8-9 | See the discrepancy log for details. |
+| D-07 | EOQ values are not reproducible | With K = 22,189.55 and h = 31.562954 and the sheet's annual consumptions, the EOQ formula gives values roughly 3-30x smaller than the paper's. Reproducing 201,807 would require a K around 25x larger (hence the K x 25 sensitivity) or a different annual demand basis. |
+| D-08 | The sheet's safety stock equals about one month of demand | See the discrepancy log for details. |
+| D-09 | Lead time column is a placeholder | See the discrepancy log for details. |
+| D-10 | Institutional maximum stock can be below the reorder point | See the discrepancy log for details. |
+| D-11 | Discrepancy check: what does reproduce exactly | See the discrepancy log for details. |
+| D-12 | Internal correction: CO2 / waste basis (our bug, not the paper's) | Our earlier CO2 figure of 631,290 kg was a bug; corrected. The paper's definition is `(urgent_orders_S0 - urgent_orders_scenario) * factor`. The direction of the finding is unchanged - fewer urgent orders still means lower emissions - but the magnitude is about 137 times smaller. |
+| D-13 | Internal correction: stockout exposure denominator (our bug, not the paper's) | All scenario rankings, paired-difference significance and paper-direction checks are unchanged; the absolute exposure levels rise by the constant factor 425/365. Verified by `scripts/run_07_verify_numbers.py`, which re-derives exposure from `stockout_days_item` and asserts the evaluation-days denominator. |
 
 # 10 Conclusion and future work
 
-[SECTION FOR BOTH] Answer the research question of Section 1.2 honestly, including where the modification does not help.
+The study reproduces the broad direction that risk-informed replenishment improves on the institutional baseline: mean fill rate rises from 97.16% under S0 to 98.77% under S2. Budget-constrained service-factor allocation can further reduce urgent orders (from 50.1 under S2 to 6.8 under S5), but the total cost also rises (from 6,464,060 CLP to 7,488,507 CLP in the reported run). Thus the modification uses the budget differently and can improve service, but it does not dominate the baseline policy on every objective.
+
+Future work should verify the meaning and unit of the procurement cost with the hospital, resolve the source-data discrepancies and event matches, test the proposed policies against operational inventory and patient-flow records, and evaluate clinical and environmental outcomes using measured data rather than proxies.
 
 # References
 
 [1] F. Rojas and E. Castro, "Risk-Informed Data Analytics for Sustainable Pharmaceutical Supply: A Governance Framework for Public Oncology Hospitals," Systems, vol. 14, no. 4, p. 358, 2026, doi: 10.3390/systems14040358.
 
-[2] [TODO: copy the author names from the Zenodo record], "Dataset accompanying: Risk-Informed Data Analytics for Sustainable Pharmaceutical Supply - oncology pharmacy inventory, consumption, purchasing lead times and wastage (2023--2024)," Zenodo, 2025. [Dataset]. doi: 10.5281/zenodo.18851842. Licence: CC BY 4.0.
+[2] F. Rojas, "Dataset and Code for Risk-Informed Data Analytics for Sustainable Pharmaceutical Supply: A Governance Framework for Public Oncology Hospitals," Zenodo, 2026. [Dataset]. doi: 10.5281/zenodo.18851842. Licence: CC BY 4.0.
 
 # Appendix A - Assumptions log
 
-*Table 9. Modelling assumptions (full statements)*
+*Table 13. Modelling assumptions (full statements)*
 
 | ID | Statement | Reason |
 |---|---|---|
