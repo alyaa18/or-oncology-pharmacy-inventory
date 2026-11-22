@@ -10,31 +10,87 @@ OWNER   : A
 
 from __future__ import annotations
 
+import numpy as np
+import pandas as pd
+import pytest
 
-# TODO 1: fixture loading items_enriched.csv and building optimisation inputs once.
-# TODO 2: test solver status is "Optimal" for solve_milp and solve_gp.
-# TODO 3: test the budget is respected: sum price*z*sigma <= B (with a small tolerance).
-# TODO 4: test objective_MILP <= objective_S2 (the S2 assignment is feasible).
-# TODO 5: test every drug has exactly one service factor (sum_k x_ik == 1).
-# TODO 6: test every chosen z_i belongs to Z_MENU.
-# TODO 7: test z_to_policy reproduces s = d_daily*lt_mean_used + z*sigma and Q = eoq.
+from orinv import config, goal_programming, optimization
 
-
-def test_solver_status_optimal() -> None:
-    """Both solvers must report Optimal."""
-    raise NotImplementedError
+MENU = np.asarray(optimization.Z_MENU, dtype=float)
+TOL = 1e-6  # relative tolerance for CBC rounding
 
 
-def test_budget_respected() -> None:
-    """Safety-stock value must not exceed the S2 budget."""
-    raise NotImplementedError
+def _z_in_menu(z: np.ndarray) -> np.ndarray:
+    """Boolean mask: each z value matches exactly one Z_MENU entry."""
+    return np.isclose(z[:, None], MENU[None, :]).sum(axis=1) == 1
 
 
-def test_milp_not_worse_than_s2() -> None:
-    """The MILP objective must be <= the S2 objective."""
-    raise NotImplementedError
+@pytest.fixture(scope="module")
+def inputs() -> dict:
+    """Optimisation parameter tables for the 90 selected items (built once)."""
+    items = pd.read_csv(config.DATA_PROCESSED / "items_enriched.csv", dtype={"code": str})
+    return optimization.build_inputs(items)
 
 
-def test_one_service_factor_per_drug() -> None:
+@pytest.fixture(scope="module")
+def solved(inputs) -> dict:
+    """All Stage-4 solves, once per module: S3, S5, S4 (W1) and the W2 sensitivity."""
+    return {
+        "S3": optimization.solve_milp(inputs, lt_aware=False),
+        "S5": optimization.solve_milp(inputs, lt_aware=True),
+        "S4_W1": goal_programming.solve_gp(inputs, weights="W1_balanced"),
+        "S4_W2": goal_programming.solve_gp(inputs, weights="W2_service_first"),
+    }
+
+
+def test_solver_status_optimal(solved) -> None:
+    """Both solvers must report Optimal (MILP for S3/S5, goal programme for S4)."""
+    for name, res in solved.items():
+        assert res["status"] == "Optimal", f"{name}: solver status is {res['status']!r}"
+
+
+def test_budget_respected(inputs, solved) -> None:
+    """Safety-stock value must not exceed the S2 budget on the matching sigma basis."""
+    cases = [
+        ("S3", "sigma_paper", "budget_paper"),
+        ("S5", "sigma_lt_aware", "budget_lt_aware"),
+        ("S4_W1", "sigma_lt_aware", "budget_lt_aware"),
+        ("S4_W2", "sigma_lt_aware", "budget_lt_aware"),
+    ]
+    for name, sigma_key, budget_key in cases:
+        z = solved[name]["z"]
+        value = float(np.sum(inputs["price"] * z * inputs[sigma_key]))
+        budget = inputs[budget_key]
+        assert value <= budget + max(1.0, 1e-9 * budget), f"{name}: {value:,.0f} > {budget:,.0f} CLP"
+
+
+def test_milp_not_worse_than_s2(solved) -> None:
+    """The MILP objective must be <= the S2 objective (S2 is feasible)."""
+    for name in ("S3", "S5"):
+        res = solved[name]
+        assert res["objective"] <= res["objective_s2"] + TOL * max(1.0, abs(res["objective_s2"])), (
+            f"{name}: objective {res['objective']:.4f} exceeds the feasible S2 "
+            f"objective {res['objective_s2']:.4f}"
+        )
+
+
+def test_one_service_factor_per_drug(inputs, solved) -> None:
     """Exactly one z is selected per drug and it comes from Z_MENU."""
-    raise NotImplementedError
+    for name, res in solved.items():
+        z = np.asarray(res["z"])
+        assert len(z) == len(inputs["codes"]), f"{name}: one z per drug expected"
+        assert _z_in_menu(z).all(), f"{name}: z values outside Z_MENU"
+        # z == menu[k_index] proves the one-hot extraction behind sum_k x_ik == 1
+        assert np.array_equal(z, MENU[np.asarray(res["k_index"])]), \
+            f"{name}: z does not match the extracted menu index"
+
+
+def test_z_to_policy_reproduces_s_and_q(inputs, solved) -> None:
+    """z_to_policy must give s = d_daily*lt_mean_used + z*sigma and Q = EOQ."""
+    for name, lt_aware in (("S3", False), ("S5", True)):
+        pol = optimization.z_to_policy(solved[name]["z"], inputs, lt_aware=lt_aware)
+        sigma = inputs["sigma_lt_aware"] if lt_aware else inputs["sigma_paper"]
+        expected_s = inputs["d_daily"] * inputs["lt_mean"] + solved[name]["z"] * sigma
+        assert np.allclose(pol["s"], expected_s), f"{name}: s not reproduced"
+        assert np.allclose(pol["q"], inputs["eoq"]), f"{name}: Q must be the EOQ"
+        assert list(pol["code"]) == list(inputs["codes"]), f"{name}: code alignment"

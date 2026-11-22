@@ -28,7 +28,7 @@ than letting them drift silently.
 | Goal programming S4 (`goal_programming.py`) | A | done | week 4 |
 | S5 lead-time-aware MILP and S3/S4/S5 registration (`scenarios.py`) | A | done | week 4 |
 | Solve and simulate S3/S4/S5 (`scripts/run_04_optimize.py`) | A | done | week 4 |
-| Solver and budget tests (`tests/test_optimization.py`) - *template* | A | todo | week 4 |
+| Solver and budget tests (`tests/test_optimization.py`) | A | done | week 4 |
 | Stress tests and sensitivity analyses (`stress_sensitivity.py`) - *template* | B | todo | week 5 |
 | Paper section 5, our modification - *template* | A | todo | week 5 |
 | Paper sections 7-9, results / discussion / comparison - *template* | A | todo | week 6 |
