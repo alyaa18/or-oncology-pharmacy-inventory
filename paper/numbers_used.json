@@ -1,0 +1,618 @@
+[
+ {
+  "kind": "data",
+  "table": "items.csv",
+  "column": null,
+  "agg": "count",
+  "filters": {},
+  "fmt": "{:,.0f}",
+  "value": 97.0,
+  "text": "97"
+ },
+ {
+  "kind": "data",
+  "table": "items_enriched.csv",
+  "column": null,
+  "agg": "count",
+  "filters": {},
+  "fmt": "{:,.0f}",
+  "value": 90.0,
+  "text": "90"
+ },
+ {
+  "kind": "table",
+  "table": "stage1_exclusions.csv",
+  "column": null,
+  "agg": "count",
+  "filters": {},
+  "fmt": "{:,.0f}",
+  "value": 7.0,
+  "text": "7"
+ },
+ {
+  "kind": "json",
+  "path": "data/processed/costs.json",
+  "key": "K",
+  "fmt": "{:,.2f}",
+  "value": 22189.554517133958,
+  "text": "22,189.55"
+ },
+ {
+  "kind": "json",
+  "path": "data/processed/costs.json",
+  "key": "h",
+  "fmt": "{:,.2f}",
+  "value": 31.562953560351602,
+  "text": "31.56"
+ },
+ {
+  "kind": "config",
+  "name": "R_REPLICATIONS",
+  "fmt": "{:,}",
+  "value": 1000.0,
+  "text": "1,000"
+ },
+ {
+  "kind": "config",
+  "name": "WARMUP_DAYS",
+  "fmt": "{}",
+  "value": 60.0,
+  "text": "60"
+ },
+ {
+  "kind": "config",
+  "name": "EVAL_DAYS",
+  "fmt": "{}",
+  "value": 365.0,
+  "text": "365"
+ },
+ {
+  "kind": "table",
+  "table": "scenario_kpis.csv",
+  "column": "mean",
+  "agg": "first",
+  "filters": {
+   "scenario": "S0",
+   "kpi": "fill_rate"
+  },
+  "fmt": "{:,.1f}",
+  "value": 97.16475331165933,
+  "text": "97.2"
+ },
+ {
+  "kind": "table",
+  "table": "scenario_kpis.csv",
+  "column": "mean",
+  "agg": "first",
+  "filters": {
+   "scenario": "S2",
+   "kpi": "fill_rate"
+  },
+  "fmt": "{:,.1f}",
+  "value": 98.77066367449136,
+  "text": "98.8"
+ },
+ {
+  "kind": "table",
+  "table": "scenario_kpis.csv",
+  "column": "mean",
+  "agg": "first",
+  "filters": {
+   "scenario": "S0",
+   "kpi": "urgent_orders"
+  },
+  "fmt": "{:,.0f}",
+  "value": 142.331,
+  "text": "142"
+ },
+ {
+  "kind": "table",
+  "table": "scenario_kpis.csv",
+  "column": "mean",
+  "agg": "first",
+  "filters": {
+   "scenario": "S2",
+   "kpi": "urgent_orders"
+  },
+  "fmt": "{:,.0f}",
+  "value": 50.092,
+  "text": "50"
+ },
+ {
+  "kind": "table",
+  "table": "comparison_kpis.csv",
+  "column": "mean",
+  "agg": "first",
+  "filters": {
+   "scenario": "S3",
+   "kpi": "fill_rate"
+  },
+  "fmt": "{:.2f}",
+  "value": 99.0290799985235,
+  "text": "99.03"
+ },
+ {
+  "kind": "table",
+  "table": "comparison_kpis.csv",
+  "column": "mean",
+  "agg": "first",
+  "filters": {
+   "scenario": "S5",
+   "kpi": "fill_rate"
+  },
+  "fmt": "{:.2f}",
+  "value": 99.98603661565262,
+  "text": "99.99"
+ },
+ {
+  "kind": "table",
+  "table": "comparison_kpis.csv",
+  "column": "mean",
+  "agg": "first",
+  "filters": {
+   "scenario": "S3",
+   "kpi": "urgent_orders"
+  },
+  "fmt": "{:,.0f}",
+  "value": 34.277,
+  "text": "34"
+ },
+ {
+  "kind": "table",
+  "table": "comparison_kpis.csv",
+  "column": "mean",
+  "agg": "first",
+  "filters": {
+   "scenario": "S5",
+   "kpi": "urgent_orders"
+  },
+  "fmt": "{:,.0f}",
+  "value": 6.807,
+  "text": "7"
+ },
+ {
+  "kind": "table",
+  "table": "stress_tests.csv",
+  "column": "mean",
+  "agg": "first",
+  "filters": {
+   "scenario": "S2",
+   "variant": "lt_x1.5",
+   "kpi": "fill_rate"
+  },
+  "fmt": "{:.1f}",
+  "value": 92.85385247237748,
+  "text": "92.9"
+ },
+ {
+  "kind": "table",
+  "table": "stress_tests.csv",
+  "column": "mean",
+  "agg": "first",
+  "filters": {
+   "scenario": "S0",
+   "variant": "lt_x1.5",
+   "kpi": "fill_rate"
+  },
+  "fmt": "{:.1f}",
+  "value": 95.34324324496396,
+  "text": "95.3"
+ },
+ {
+  "kind": "table",
+  "table": "stage1_leadtime_check.csv",
+  "column": "mean",
+  "agg": "first",
+  "filters": {
+   "index": "CENABAST"
+  },
+  "fmt": "{:.1f}",
+  "value": 28.8409,
+  "text": "28.8"
+ },
+ {
+  "kind": "table",
+  "table": "stage1_leadtime_check.csv",
+  "column": "sd",
+  "agg": "first",
+  "filters": {
+   "index": "CENABAST"
+  },
+  "fmt": "{:.1f}",
+  "value": 9.0378,
+  "text": "9.0"
+ },
+ {
+  "kind": "table",
+  "table": "stage1_leadtime_check.csv",
+  "column": "mean",
+  "agg": "first",
+  "filters": {
+   "index": "LICITACION"
+  },
+  "fmt": "{:.1f}",
+  "value": 36.3534,
+  "text": "36.4"
+ },
+ {
+  "kind": "table",
+  "table": "stage1_leadtime_check.csv",
+  "column": "sd",
+  "agg": "first",
+  "filters": {
+   "index": "LICITACION"
+  },
+  "fmt": "{:.1f}",
+  "value": 10.1785,
+  "text": "10.2"
+ },
+ {
+  "kind": "config",
+  "name": "ABC_A_THRESHOLD",
+  "fmt": "{:.0%}",
+  "value": 0.8,
+  "text": "80%"
+ },
+ {
+  "kind": "config",
+  "name": "ABC_B_THRESHOLD",
+  "fmt": "{:.0%}",
+  "value": 0.95,
+  "text": "95%"
+ },
+ {
+  "kind": "config",
+  "name": "XYZ_X_THRESHOLD",
+  "fmt": "{:.2f}",
+  "value": 0.25,
+  "text": "0.25"
+ },
+ {
+  "kind": "config",
+  "name": "XYZ_Y_THRESHOLD",
+  "fmt": "{:.2f}",
+  "value": 0.5,
+  "text": "0.50"
+ },
+ {
+  "kind": "config",
+  "name": "LRI_HIGH",
+  "fmt": "{:.2f}",
+  "value": 0.7,
+  "text": "0.70"
+ },
+ {
+  "kind": "config",
+  "name": "LRI_MEDIUM",
+  "fmt": "{:.2f}",
+  "value": 0.4,
+  "text": "0.40"
+ },
+ {
+  "kind": "table",
+  "table": "validation_lri_tiers.csv",
+  "column": "n_items",
+  "agg": "first",
+  "filters": {
+   "lri_tier": "High"
+  },
+  "fmt": "{:.0f}",
+  "value": 2.0,
+  "text": "2"
+ },
+ {
+  "kind": "table",
+  "table": "validation_lri_tiers.csv",
+  "column": "n_items",
+  "agg": "first",
+  "filters": {
+   "lri_tier": "Medium"
+  },
+  "fmt": "{:.0f}",
+  "value": 38.0,
+  "text": "38"
+ },
+ {
+  "kind": "table",
+  "table": "validation_lri_tiers.csv",
+  "column": "n_items",
+  "agg": "first",
+  "filters": {
+   "lri_tier": "Low"
+  },
+  "fmt": "{:.0f}",
+  "value": 50.0,
+  "text": "50"
+ },
+ {
+  "kind": "config",
+  "name": "SERVICE_LEVEL_BASE",
+  "fmt": "{:.2f}",
+  "value": 1.65,
+  "text": "1.65"
+ },
+ {
+  "kind": "config",
+  "name": "Z_HIGH_LRI",
+  "fmt": "{:.2f}",
+  "value": 2.05,
+  "text": "2.05"
+ },
+ {
+  "kind": "config",
+  "name": "Z_AX_AY_BX",
+  "fmt": "{:.2f}",
+  "value": 1.96,
+  "text": "1.96"
+ },
+ {
+  "kind": "config",
+  "name": "Z_CX_CY_LOW",
+  "fmt": "{:.2f}",
+  "value": 1.28,
+  "text": "1.28"
+ },
+ {
+  "kind": "config",
+  "name": "Z_DEFAULT",
+  "fmt": "{:.2f}",
+  "value": 1.65,
+  "text": "1.65"
+ },
+ {
+  "kind": "config",
+  "name": "URGENT_LT_DAYS",
+  "fmt": "{}",
+  "value": 3.0,
+  "text": "3"
+ },
+ {
+  "kind": "config",
+  "name": "URGENT_LT_DAYS",
+  "fmt": "{}",
+  "value": 3.0,
+  "text": "3"
+ },
+ {
+  "kind": "config",
+  "name": "SEED",
+  "fmt": "{}",
+  "value": 20260401.0,
+  "text": "20260401"
+ },
+ {
+  "kind": "table",
+  "table": "stage1_exclusions.csv",
+  "column": "nonzero_months",
+  "agg": "first",
+  "filters": {
+   "code": "101065"
+  },
+  "fmt": "{:.0f}",
+  "value": 11.0,
+  "text": "11"
+ },
+ {
+  "kind": "table",
+  "table": "stage1_exclusions.csv",
+  "column": "nonzero_months",
+  "agg": "first",
+  "filters": {
+   "code": "209040"
+  },
+  "fmt": "{:.0f}",
+  "value": 17.0,
+  "text": "17"
+ },
+ {
+  "kind": "table",
+  "table": "stage1_exclusions.csv",
+  "column": "nonzero_months",
+  "agg": "first",
+  "filters": {
+   "code": "201039"
+  },
+  "fmt": "{:.0f}",
+  "value": 2.0,
+  "text": "2"
+ },
+ {
+  "kind": "table",
+  "table": "stage1_exclusions.csv",
+  "column": "nonzero_months",
+  "agg": "first",
+  "filters": {
+   "code": "209135"
+  },
+  "fmt": "{:.0f}",
+  "value": 8.0,
+  "text": "8"
+ },
+ {
+  "kind": "table",
+  "table": "stage1_exclusions.csv",
+  "column": "nonzero_months",
+  "agg": "first",
+  "filters": {
+   "code": "201043"
+  },
+  "fmt": "{:.0f}",
+  "value": 2.0,
+  "text": "2"
+ },
+ {
+  "kind": "table",
+  "table": "stage1_exclusions.csv",
+  "column": "nonzero_months",
+  "agg": "first",
+  "filters": {
+   "code": "101103"
+  },
+  "fmt": "{:.0f}",
+  "value": 7.0,
+  "text": "7"
+ },
+ {
+  "kind": "table",
+  "table": "stage1_exclusions.csv",
+  "column": "nonzero_months",
+  "agg": "first",
+  "filters": {
+   "code": "101104"
+  },
+  "fmt": "{:.0f}",
+  "value": 1.0,
+  "text": "1"
+ },
+ {
+  "kind": "table",
+  "table": "stage1_leadtime_check.csv",
+  "column": "n",
+  "agg": "first",
+  "filters": {
+   "index": "CENABAST"
+  },
+  "fmt": "{:,.0f}",
+  "value": 2677.0,
+  "text": "2,677"
+ },
+ {
+  "kind": "table",
+  "table": "stage1_leadtime_check.csv",
+  "column": "mean",
+  "agg": "first",
+  "filters": {
+   "index": "CENABAST"
+  },
+  "fmt": "{:.2f}",
+  "value": 28.8409,
+  "text": "28.84"
+ },
+ {
+  "kind": "table",
+  "table": "stage1_leadtime_check.csv",
+  "column": "sd",
+  "agg": "first",
+  "filters": {
+   "index": "CENABAST"
+  },
+  "fmt": "{:.2f}",
+  "value": 9.0378,
+  "text": "9.04"
+ },
+ {
+  "kind": "table",
+  "table": "stage1_leadtime_check.csv",
+  "column": "median",
+  "agg": "first",
+  "filters": {
+   "index": "CENABAST"
+  },
+  "fmt": "{:.0f}",
+  "value": 29.0,
+  "text": "29"
+ },
+ {
+  "kind": "table",
+  "table": "stage1_leadtime_check.csv",
+  "column": "n",
+  "agg": "first",
+  "filters": {
+   "index": "LICITACION"
+  },
+  "fmt": "{:,.0f}",
+  "value": 416.0,
+  "text": "416"
+ },
+ {
+  "kind": "table",
+  "table": "stage1_leadtime_check.csv",
+  "column": "mean",
+  "agg": "first",
+  "filters": {
+   "index": "LICITACION"
+  },
+  "fmt": "{:.2f}",
+  "value": 36.3534,
+  "text": "36.35"
+ },
+ {
+  "kind": "table",
+  "table": "stage1_leadtime_check.csv",
+  "column": "sd",
+  "agg": "first",
+  "filters": {
+   "index": "LICITACION"
+  },
+  "fmt": "{:.2f}",
+  "value": 10.1785,
+  "text": "10.18"
+ },
+ {
+  "kind": "table",
+  "table": "stage1_leadtime_check.csv",
+  "column": "median",
+  "agg": "first",
+  "filters": {
+   "index": "LICITACION"
+  },
+  "fmt": "{:.0f}",
+  "value": 39.0,
+  "text": "39"
+ },
+ {
+  "kind": "data",
+  "table": "items_enriched.csv",
+  "column": null,
+  "agg": "count",
+  "filters": {
+   "lt_source": "own"
+  },
+  "fmt": "{:,.0f}",
+  "value": 74.0,
+  "text": "74"
+ },
+ {
+  "kind": "data",
+  "table": "items_enriched.csv",
+  "column": null,
+  "agg": "count",
+  "filters": {
+   "lt_source": "pooled_cenabast"
+  },
+  "fmt": "{:,.0f}",
+  "value": 7.0,
+  "text": "7"
+ },
+ {
+  "kind": "data",
+  "table": "items_enriched.csv",
+  "column": null,
+  "agg": "count",
+  "filters": {
+   "lt_source": "pooled_licitacion"
+  },
+  "fmt": "{:,.0f}",
+  "value": 6.0,
+  "text": "6"
+ },
+ {
+  "kind": "data",
+  "table": "items_enriched.csv",
+  "column": null,
+  "agg": "count",
+  "filters": {
+   "lt_source": "pooled_all"
+  },
+  "fmt": "{:,.0f}",
+  "value": 3.0,
+  "text": "3"
+ },
+ {
+  "kind": "config",
+  "name": "SEED",
+  "fmt": "{}",
+  "value": 20260401.0,
+  "text": "20260401"
+ }
+]
