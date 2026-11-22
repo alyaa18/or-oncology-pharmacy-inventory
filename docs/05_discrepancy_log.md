@@ -129,3 +129,24 @@ which are defined **per urgent order avoided**. Corrected:
 `(urgent_orders_S0 - urgent_orders_scenario) * factor`. The direction of the finding is
 unchanged - fewer urgent orders still means lower emissions - but the magnitude is about 137
 times smaller.
+
+## D-13 - Internal correction: stockout exposure denominator (our bug, not the paper's)
+
+`stockout_exposure` was normalised by `n_items * (warm-up + evaluation days)` = 90 x 425
+item-days, but stockout item-days are only counted during the 365-day evaluation window
+(after the 60-day warm-up), so every exposure was deflated by 425/365 (~16.4%). Fixed in
+`src/orinv/simulation.py` (divide by `n_items * EVAL_DAYS`, matching `kpis.subset_kpis`).
+Random streams are unchanged, so all other KPIs are bit-identical; only exposure scales.
+
+| Scenario | Earlier (wrong, /425) | Corrected (mean, 95% CI, /365) |
+|---|---|---|
+| S0 | 0.702 | 0.817 (0.811-0.824) |
+| S1 | 0.239 | 0.279 (0.275-0.283) |
+| S2 | 0.230 | 0.268 (0.264-0.272) |
+| S3 | 0.155 | 0.180 (0.177-0.183) |
+| S4 / S5 | 0.028 | 0.033 (0.031-0.035) |
+
+**Reading.** All scenario rankings, paired-difference significance and paper-direction checks
+are unchanged; the absolute exposure levels rise by the constant factor 425/365. Verified by
+`scripts/run_07_verify_numbers.py`, which re-derives exposure from `stockout_days_item` and
+asserts the evaluation-days denominator.

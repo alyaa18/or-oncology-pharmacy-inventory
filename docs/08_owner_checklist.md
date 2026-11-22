@@ -56,7 +56,7 @@ raises `NotImplementedError` and must be replaced by real code.
 | B11 | Paper plan and section rules | `paper/README.md` | section list matches `build_paper.py` TODOs | [x] | 2026-11-20 | |
 | B12 | **Paper sections 1-4 - intro, related work, problem, baseline** *(template)* | `paper/build_paper.py` TODO 4-7 | only sources in `references.bib` are cited, as "cited in [1]" | [ ] | | |
 | B13 | **Paper section 6 - data and setup** *(template)* | `paper/build_paper.py` TODO 9 | files, exclusions, assumptions and seeds all stated | [ ] | | |
-| B14 | **Number audit script** | new `scripts/run_07_verify_numbers.py` | exits 0 and reports zero mismatches | [ ] | | not created yet |
+| B14 | **Number audit script** | new `scripts/run_07_verify_numbers.py` | exits 0 and reports zero mismatches | [x] | 2025 | created; recomputes every stage-3/4 table from the npz arrays + checks exposure denominator (D-13) |
 | B15 | **Author / course / doctor placeholders filled** | `paper/mini_research_paper.docx` | no `TODO` text left in the document | [ ] | | needs a human |
 
 ## Shared - both members
