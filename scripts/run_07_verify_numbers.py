@@ -1,10 +1,10 @@
 """STAGE 7 - number audit: recompute every KPI table from raw arrays and diff.
 
 PURPOSE : Guard against silent formula / pipeline drift (e.g. wrong denominators).
-          Recomputes headline, paired, subset, convergence and sustainability
-          tables from the per-replication arrays persisted in the .npz files,
-          re-derives stockout exposure from stockout_days_item, and compares
-          everything against the CSV files in results/tables.
+          Recomputes headline, paired, subset, convergence, sustainability AND
+          comparison (run_05) tables from the per-replication arrays persisted in
+          the .npz files, re-derives stockout exposure from stockout_days_item,
+          and compares everything against the CSV files in results/tables.
 INPUTS  : results/run_03_results.npz, results/run_04_results.npz,
           results/tables/*.csv.
 OUTPUTS : console report + results/logs/stage7_verify_numbers.log; exit code 0
@@ -136,7 +136,7 @@ def main(argv: list[str] | None = None) -> int:
 
     run3 = load_npz_as_results(config.RESULTS / "run_03_results.npz")
     log("")
-    log(f"[1/3] results/run_03_results.npz (S0/S1/S2, paper scenarios)")
+    log(f"[1/4] results/run_03_results.npz (S0/S1/S2, paper scenarios)")
     verify_run(config.RESULTS / "run_03_results.npz",
                {"kpis": "scenario_kpis.csv", "paired": "scenario_paired_vs_S2.csv",
                 "subset": "scenario_subset_kpis.csv",
@@ -144,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
                run3, mismatches, log)
 
     log("")
-    log("[2/3] results/run_04_results.npz (S0/S2/S3/S4/S5, optimisation)")
+    log("[2/4] results/run_04_results.npz (S0/S2/S3/S4/S5, optimisation)")
     run4 = load_npz_as_results(config.RESULTS / "run_04_results.npz")
     verify_run(config.RESULTS / "run_04_results.npz",
                {"kpis": "scenario_kpis_opt.csv", "paired": "scenario_paired_vs_S2_opt.csv",
@@ -154,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # ---- convergence table (run_03 only, S2 stockout exposure) ----
     log("")
-    log("[3/3] convergence curve (S2 stockout_exposure)")
+    log("[3/4] convergence curve (S2 stockout_exposure)")
     stored = pd.read_csv(config.TABLES / "scenario_convergence_stockout.csv")
     recomputed = kpis.convergence_curve(run3, "S2", "stockout_exposure")
     compare_frames("scenario_convergence_stockout.csv", recomputed, stored,
@@ -175,6 +175,31 @@ def main(argv: list[str] | None = None) -> int:
         if not same:
             mismatches.append(f"{scen}: run_03 and run_04 exposure arrays differ (CRN broken?)")
 
+    # ---- comparison tables (run_05 outputs) vs the raw arrays ----
+    # The paper reads comparison_*.csv, so these must match the npz arrays too.
+    log("")
+    log("[4/4] comparison tables (run_05) vs the raw arrays")
+    merged = dict(run3)
+    for scen, arr in run4.items():
+        if scen not in merged:            # S0/S2 stay run_03's (run_05 asserts allclose)
+            merged[scen] = arr
+    merged = {s: merged[s] for s in sorted(merged)}
+    stored = pd.read_csv(config.TABLES / "comparison_kpis.csv")
+    recomputed = kpis.summarise(merged)
+    compare_frames("comparison_kpis.csv", recomputed, stored, mismatches,
+                   ["mean", "se", "ci_low", "ci_high"])
+    for ref in ("S0", "S2"):
+        stored = pd.read_csv(config.TABLES / f"comparison_paired_vs_{ref}.csv")
+        recomputed = kpis.paired_differences(merged, ref)
+        compare_frames(f"comparison_paired_vs_{ref}.csv", recomputed, stored, mismatches,
+                       ["mean_diff", "se", "ci_low", "ci_high"])
+    stored = pd.read_csv(config.TABLES / "comparison_sustainability.csv")
+    recomputed = kpis.sustainability(merged, reference="S0")
+    compare_frames("comparison_sustainability.csv", recomputed, stored, mismatches,
+                   ["mean", "se", "ci_low", "ci_high"])
+    log(f"  compared comparison_kpis, comparison_paired_vs_S0/S2, comparison_sustainability "
+        f"({len(merged)} scenarios: {', '.join(sorted(merged))})")
+
     # ---- verdict ----
     log("")
     log("=" * 78)
@@ -184,8 +209,9 @@ def main(argv: list[str] | None = None) -> int:
             log(f"  - {m}")
         verdict = 1
     else:
-        log("PASSED - zero mismatches; every table matches the raw arrays and the")
-        log(f"stockout exposure uses the evaluation-days denominator ({config.EVAL_DAYS}d).")
+        log("PASSED - zero mismatches; every table (stage 3/4 and comparison) matches the raw arrays")
+        log("and the stockout exposure uses the evaluation-days denominator "
+            f"({config.EVAL_DAYS}d).")
         verdict = 0
     log("=" * 78)
 
