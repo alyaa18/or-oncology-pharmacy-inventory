@@ -18,6 +18,7 @@ from __future__ import annotations
 import re
 import shutil
 import sys
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,7 +29,7 @@ from docx import Document  # noqa: E402
 from docx.enum.text import WD_ALIGN_PARAGRAPH  # noqa: E402
 from docx.shared import Inches, Pt  # noqa: E402
 
-from orinv import config  # noqa: E402
+from orinv import config, goal_programming, optimization  # noqa: E402
 from orinv.audit import Registry  # noqa: E402
 
 TITLE = ("Risk-informed inventory control for a public oncology pharmacy: reproducing a published "
@@ -218,6 +219,43 @@ def ieee(e: dict, n: int) -> str:
             f"{e['publisher']}, {e['year']}. [Dataset]. doi: {e['doi']}. Licence: {e.get('note', '')}.")
 
 
+# ---------------------------------------------------------------------------
+# result-table formatting: one decimal pattern per KPI so tables read like a
+# paper instead of a CSV dump (values still come verbatim from results/)
+# ---------------------------------------------------------------------------
+KPI_FMT = {
+    "stockout_exposure": "{:.3f}",
+    "fill_rate": "{:.2f}",
+    "mean_lead_time": "{:.2f}",
+    "urgent_orders": "{:.1f}",
+    "holding_cost": "{:,.0f}",
+    "ordering_cost": "{:,.0f}",
+    "total_cost": "{:,.0f}",
+    "unmet_units": "{:,.1f}",
+    "co2_avoided_kg": "{:,.0f}",
+    "waste_avoided_kg": "{:,.1f}",
+}
+
+
+def fmt_nums(df: pd.DataFrame, kpi_col: str = "kpi",
+             cols: tuple[str, ...] = ("mean", "ci_low", "ci_high")) -> pd.DataFrame:
+    """Round the numeric columns of a results table per KPI (in place on a copy)."""
+    df = df.copy().reset_index(drop=True)
+    for c in cols:
+        if c in df.columns:
+            df[c] = df[c].astype(object)
+    for i, kpi in enumerate(df[kpi_col]):
+        fmt = KPI_FMT.get(kpi, "{:,.2f}")
+        for c in cols:
+            if c in df.columns:
+                df.loc[i, c] = fmt.format(float(df.loc[i, c]))
+    return df
+
+
+def fmt_list(values) -> str:
+    return ", ".join(f"{v:.2f}" for v in values)
+
+
 # =====================================================================================
 # the paper
 # =====================================================================================
@@ -249,8 +287,9 @@ def build_paper(out_dir=None) -> None:
 
     # ---------------- title + abstract ----------------
     d.h(TITLE, 0)
-    d.p("**Author(s):** Project team   **Course:** Operations Research in Healthcare   "
-        "**Instructor:** Course staff   **Date:** 22 November 2026")
+    d.p(f"**Authors:** Alyaa Abdelghani and Sohaila Aly   **Course:** Operations Research in Healthcare   "
+        f"**Instructors:** Dr. Reeham Hussein and Eng. Shaimaa Ahmed   "
+        f"**Date:** {date.today().strftime('%d %B %Y')}")
     d.h("Abstract", 1)
     kpo = lambda scen, k, fmt="{:,.1f}": N.table("comparison_kpis.csv", "mean", fmt, scenario=scen, kpi=k)   # noqa: E731
     stress_fill = lambda scen: N.table("stress_tests.csv", "mean", "{:.1f}", scenario=scen, variant="lt_x1.5", kpi="fill_rate")   # noqa: E731
@@ -416,11 +455,12 @@ def build_paper(out_dir=None) -> None:
     # ---------------- 5 (A) ----------------
     d.h("5 Our modification", 1)
     d.p("The reference policy assigns a service factor from a fixed segment-and-risk lookup. Our first "
-        "modification chooses a service factor for each modelled drug from a discrete menu. Let I be the "
-        "drug set and K the service-factor choices. For each drug i and choice k, x_ik is binary and equals "
-        "one when that choice is selected. The expected shortage per replenishment cycle is estimated using "
-        "the normal loss function G(z) = phi(z) - z[1 - Phi(z)]. We weight expected shortages by the "
-        "drug-priority weight and expected annual order frequency.")
+        f"modification chooses a service factor for each modelled drug from a discrete menu K = "
+        f"{{{fmt_list(optimization.Z_MENU)}}}. Let I be the drug set. For each drug i and menu choice k, "
+        "x_ik is binary and equals one when that choice is selected. The expected shortage per "
+        "replenishment cycle is estimated using the normal loss function G(z) = phi(z) - z[1 - Phi(z)]. "
+        "We weight expected shortages by the drug-priority weight and expected annual order frequency. "
+        "Appendix B gives the full formulation with all sets, parameters and assertions.")
     d.eq([
         "minimise  sum_i sum_k  w_i * N_i * sigma_i * G(z_k) * x_ik",
         "subject to  sum_k x_ik = 1                                      for every drug i",
@@ -440,8 +480,9 @@ def build_paper(out_dir=None) -> None:
         "and lead-time variability.")
     d.p("The second modification, S4, is a goal programme on the lead-time-aware basis. It selects the same "
         "binary service-factor assignments while penalising shortfalls from the target fill rates for the "
-        "ABC-A group and the full portfolio, as well as any safety-stock budget overrun. Two weight sets are "
-        "reported. Since the goals can be met by multiple assignments, an exact two-stage lexicographic solve "
+        f"ABC-A group ({goal_programming.FILL_TARGET_A:.0%}) and the full portfolio "
+        f"({goal_programming.FILL_TARGET_ALL:.0%}), as well as any safety-stock budget overrun. Two weight sets "
+        "are reported. Since the goals can be met by multiple assignments, an exact two-stage lexicographic solve "
         "first minimises goal deviations and then minimises weighted expected shortage among those solutions. "
         "Each selected assignment is converted to a reorder point using its service factor and simulated with "
         "the same random streams as the baseline scenarios.")
@@ -503,49 +544,160 @@ def build_paper(out_dir=None) -> None:
 
     # ---------------- 7 results ----------------
     d.h("7 Results", 1)
-    d.p("The baseline validation broadly reproduces the dataset's ABC-XYZ labels, with disagreement "
-        "concentrated at the AZ/CZ boundary. The published segment counts are not reproduced (D-01). "
-        "The simulation comparison below reports means and 95% confidence intervals for the portfolio "
-        "KPIs; paired differences use common random numbers.")
+    d.p("Section 7.1 checks how far the baseline reproduces the dataset's own labels and the paper's "
+        "published values. Sections 7.2 to 7.5 report the simulation comparison, the stress tests, the "
+        "sensitivity analyses and the sustainability proxy. All values are means over the 1,000 replications "
+        "with 95% confidence intervals; paired differences use common random numbers.")
+
+    # ---- 7.1 baseline validation ----
+    d.h("7.1 Baseline validation", 2)
+    n_same = N.table("validation_segment_agreement.csv", "0", "{:.0f}", index="n_same_segment")
+    pct_same = N.table("validation_segment_agreement.csv", "0", "{:.1f}", index="pct_same_segment")
+    d.p(f"Recomputing ABC and XYZ on the {n_sel} modelled drugs reproduces the stock sheet's own labels "
+        f"for {n_same} of {n_sel} items ({pct_same}%); the two differences are boundary swaps between AZ "
+        "and CZ caused by the exact position of the class-A value threshold. The paper's published segment "
+        f"counts cannot be reproduced from the dataset (discrepancy D-01). Table {d.tab_n + 1} lists the "
+        "recomputed counts against the sheet's.")
+    segs = pd.read_csv(config.TABLES / "validation_segments.csv")
+    seg_tbl = pd.DataFrame({
+        "Segment": segs["segment"],
+        "Drugs (recomputed)": segs["n_calc"].astype(int),
+        "Drugs (stock sheet)": segs["n_sheet"].astype(int),
+        "Value share (%)": [f"{v:.2f}" for v in segs["value_share_calc_pct"]],
+        "Labels agree": ["yes" if a else "no" for a in segs["label_agrees"]],
+    })
+    d.table(seg_tbl, "ABC-XYZ segmentation: recomputed versus the stock sheet's own labels")
+    d.p(f"The item-level reorder parameters of the headline drugs reproduce the sheet's recalculated values "
+        f"but not the paper's (D-02, D-03), and the EOQ values are 3-30 times smaller than the paper's "
+        f"(D-07). Table {d.tab_n + 1} compares our values with both; the paper's column is empty for drugs "
+        f"the paper did not report.")
+    top = pd.read_csv(config.TABLES / "validation_top_drugs.csv")
+    top_tbl = pd.DataFrame({
+        "Drug": top["drug"],
+        "s (ours)": [f"{v:,.1f}" for v in top["s_calc"]],
+        "s (paper)": [f"{v:,.1f}" if pd.notna(v) else "-" for v in top["s_paper"]],
+        "s (sheet)": [f"{v:,.1f}" for v in top["s_sheet"]],
+        "SS (ours)": [f"{v:,.1f}" for v in top["ss_calc"]],
+        "SS (paper)": [f"{v:,.1f}" if pd.notna(v) else "-" for v in top["ss_paper"]],
+        "SS (sheet)": [f"{v:,.1f}" for v in top["ss_sheet"]],
+        "EOQ (ours)": [f"{v:,.0f}" for v in top["eoq_calc"]],
+    })
+    d.table(top_tbl, "Headline drugs: reorder point s, safety stock SS and economic order quantity (units)")
+
+    # ---- 7.2 scenario comparison ----
+    d.h("7.2 Scenario comparison", 2)
     comparison = pd.read_csv(config.TABLES / "comparison_kpis.csv")
     main_kpis = comparison[comparison["kpi"].isin(
         ["fill_rate", "stockout_exposure", "urgent_orders", "total_cost", "unmet_units"]
-    )][["scenario", "label", "mean", "ci_low", "ci_high"]].copy()
+    )][["scenario", "kpi", "label", "mean", "ci_low", "ci_high"]].copy()
+    main_kpis = fmt_nums(main_kpis)
+    main_kpis = main_kpis[["scenario", "label", "mean", "ci_low", "ci_high"]]
     main_kpis.columns = ["Scenario", "KPI", "Mean", "95% CI low", "95% CI high"]
     d.table(main_kpis, "Portfolio results by scenario (means and 95% confidence intervals)")
-    d.p("Relative to S2, S3 reduces shortages and urgent orders with a modest increase in total cost. "
-        "S4 and S5 achieve substantially fewer shortages and urgent orders, but at higher total cost. "
-        "The goal-programming and lead-time-aware MILP allocations coincide in the reported run; therefore "
-        "their simulated results are the same. These are portfolio trade-offs, not evidence that one policy "
-        "is universally preferable.")
+    d.p(f"Table {d.tab_n} shows the trade-off the policies make. Relative to S2, S3 reduces shortages and "
+        "urgent orders with a modest increase in total cost; S4 and S5 achieve substantially fewer shortages "
+        "and urgent orders, but at higher total cost. These are portfolio trade-offs, not evidence that one "
+        "policy is universally preferable.")
+    paired = pd.read_csv(config.TABLES / "comparison_paired_vs_S2.csv")
+    paired = paired[paired["kpi"].isin(
+        ["fill_rate", "stockout_exposure", "urgent_orders", "total_cost", "unmet_units"]
+    )].copy()
+    paired = fmt_nums(paired, cols=("mean_diff", "ci_low", "ci_high"))
+    paired["significant"] = ["yes" if s else "no" for s in paired["significant"]]
+    paired = paired[["scenario", "label", "mean_diff", "ci_low", "ci_high", "significant"]]
+    paired.columns = ["Scenario", "KPI", "Mean difference vs S2", "95% CI low", "95% CI high", "Significant"]
+    d.p(f"Because every policy is simulated on the same random draws, the paired differences in "
+        f"Table {d.tab_n + 1} (scenario minus S2) are far more precise than the two means alone: all of "
+        "them are statistically significant, and their confidence intervals exclude zero by a wide margin.")
+    d.table(paired, "Paired differences against the risk-informed policy S2 (common random numbers)")
+    alloc = pd.read_csv(config.TABLES / "allocation.csv")
+    n_max_s3 = N.table("allocation.csv", None, "{:,.0f}", agg="count", z_S3=2.33)
+    n_max_s5 = N.table("allocation.csv", None, "{:,.0f}", agg="count", z_S5=2.33)
+    same_alloc = bool((alloc["z_S4"] == alloc["z_S5"]).all())
+    s45 = ("In the reported run the S4 and S5 allocations coincide, so their simulated results are "
+           "identical." if same_alloc else
+           "The S4 and S5 allocations differ in the reported run, so their results are reported separately.")
+    d.p("The optimisation buys its service improvement by moving the safety-stock budget: the highest menu "
+        f"factor (2.33) goes to {n_max_s3} of {n_sel} drugs under S3 and {n_max_s5} under S5, while the most "
+        "expensive drugs are lowered toward the bottom of the menu (Figure 4). " + s45)
     fig("fig_kpi_bars", "Mean portfolio KPIs and 95% confidence intervals by scenario.", 6.2)
     fig("fig_allocation", "Per-drug service-factor allocations under the paper rule and optimisation.", 6.2)
 
+    # ---- 7.3 stress tests ----
+    d.h("7.3 Stress tests", 2)
+    d.p("The stress analysis covers S0, S2, S3 and S5 under three variants: the baseline conditions, lead "
+        "times 50% longer than observed, and a 5% chance that any regular order is delayed by 60 days. "
+        "Longer lead times and random long delays worsen service and increase urgent-order requirements, "
+        "with the size of the effect depending on the policy.")
     stress = pd.read_csv(config.TABLES / "stress_tests.csv")
     stress = stress[
         stress["variant"].isin(["base", "lt_x1.5", "delay_60d"])
         & stress["scenario"].isin(["S0", "S2", "S3", "S5"])
         & stress["kpi"].isin(["fill_rate", "urgent_orders"])
     ][["scenario", "variant", "kpi", "mean", "ci_low", "ci_high"]].copy()
+    stress = fmt_nums(stress)
+    stress["variant"] = stress["variant"].map(
+        {"base": "baseline", "lt_x1.5": "lead times x1.5", "delay_60d": "5% 60-day delays"})
     stress.columns = ["Scenario", "Stress variant", "KPI", "Mean", "95% CI low", "95% CI high"]
-    d.p("The stress analysis covers S0, S2, S3 and S5. Longer lead times and random long delays "
-        "worsen service and increase urgent-order requirements, with the size of the effect depending "
-        "on the policy. Sensitivity results for urgent-order lead time and the sustainability proxy factors "
-        "are also generated; the tables are retained in results/tables for inspection.")
     d.table(stress, "Stress-test results for fill rate and urgent orders")
+    d.p("Under the longer-lead-time variant the ranking of policies changes: S2 falls below the current "
+        "rules (S0) on fill rate, while the optimised policies keep an advantage. The stress results "
+        "therefore qualify the baseline comparison: the risk-informed lookup rule is tuned to the observed "
+        "lead times and degrades faster than the optimised allocation when they worsen.")
     fig("fig_stress_fill_rate", "Fill rate under baseline and stressed lead-time conditions.", 6.2)
 
+    # ---- 7.4 sensitivity analyses ----
+    d.h("7.4 Sensitivity analyses", 2)
+    d.p("Changing K affects both the order quantity and ordering cost, and the optimiser is re-solved "
+        "for each K level. The sensitivity table reports the resulting fill-rate and total-cost "
+        "distributions; the uncertain interpretation of K should be resolved with the data owner before "
+        "treating the cost ranking as a recommendation.")
     sensitivity = pd.read_csv(config.TABLES / "sensitivity.csv")
     k_sensitivity = sensitivity[
         (sensitivity["group"] == "K") & (sensitivity["kpi"].isin(["fill_rate", "total_cost"]))
     ][["scenario", "variant", "kpi", "mean", "ci_low", "ci_high"]].copy()
+    k_sensitivity = fmt_nums(k_sensitivity)
     k_sensitivity.columns = ["Scenario", "K sensitivity", "KPI", "Mean", "95% CI low", "95% CI high"]
-    d.p("Changing K affects both the order quantity and ordering cost, and the optimiser is re-solved "
-        "for each K level. The sensitivity table reports the resulting fill-rate and total-cost distributions; "
-        "the uncertain interpretation of K should be resolved with the data owner before treating the cost "
-        "ranking as a recommendation.")
     d.table(k_sensitivity, "Sensitivity of service and total cost to ordering cost K")
     fig("fig_sens_K_total_cost", "Annual total cost across ordering-cost sensitivity levels.", 6.2)
+    d.p(f"The urgent-order mechanism rests on one assumption without data (A-12): a 3-day lead time and "
+        f"no price premium. Table {d.tab_n + 1} varies the urgent lead time between 2 and 7 days. A longer "
+        "urgent lead time increases the number of urgent orders triggered (backorders persist longer), but "
+        "leaves the ranking of policies unchanged.")
+    ult = sensitivity[
+        (sensitivity["group"] == "urgent_lt") & (sensitivity["kpi"] == "urgent_orders")
+        & sensitivity["scenario"].isin(["S0", "S2", "S3", "S5"])
+    ].copy()
+    ult = ult.sort_values(["scenario", "urgent_lt_days"])
+    ult_tbl = pd.DataFrame({
+        "Scenario": ult["scenario"],
+        "Urgent-order lead time (days)": ult["urgent_lt_days"].astype(int),
+        "Urgent orders per year": [f"{v:,.1f}" for v in ult["mean"]],
+        "95% CI low": [f"{v:,.1f}" for v in ult["ci_low"]],
+        "95% CI high": [f"{v:,.1f}" for v in ult["ci_high"]],
+    })
+    d.table(ult_tbl, "Sensitivity of urgent orders to the assumed urgent-order lead time")
+
+    # ---- 7.5 sustainability proxy ----
+    d.h("7.5 Sustainability proxy", 2)
+    d.p(f"Following the paper's proxy (assumption A-14), every urgent order avoided saves "
+        f"{N.cfg('CO2_KG_PER_UNIT_AVOIDED', '{:,.0f}')} kg of CO2 and "
+        f"{N.cfg('WASTE_KG_PER_UNIT_AVOIDED', '{:,.0f}')} kg of waste. Table {d.tab_n + 1} applies those "
+        "factors to the reduction in urgent orders relative to S0. The factors are the paper's own linear "
+        "proxies, not measurements, so the table scales with the urgent-order differences of Section 7.2 "
+        "and inherits their uncertainty.")
+    sust = pd.read_csv(config.TABLES / "comparison_sustainability.csv")
+    sust_rows = []
+    for scen in ["S1", "S2", "S3", "S4", "S5"]:
+        sub = sust[sust["scenario"] == scen].set_index("kpi")
+        co2, waste = sub.loc["co2_avoided_kg"], sub.loc["waste_avoided_kg"]
+        sust_rows.append([
+            scen, f"{co2['mean']:,.0f}", f"[{co2['ci_low']:,.0f}, {co2['ci_high']:,.0f}]",
+            f"{waste['mean']:,.1f}", f"[{waste['ci_low']:,.1f}, {waste['ci_high']:,.1f}]",
+        ])
+    d.table(pd.DataFrame(sust_rows, columns=["Scenario", "CO2 avoided (kg/year)", "95% CI",
+                                             "Waste avoided (kg/year)", "95% CI"]),
+            "Avoided CO2 and waste relative to S0 under the paper's per-urgent-order proxies")
 
     # ---------------- 8 discussion ----------------
     d.h("8 Discussion", 1)
@@ -557,7 +709,11 @@ def build_paper(out_dir=None) -> None:
     d.p("From a healthcare perspective, fewer stockout days and urgent purchases may support more reliable "
         "availability of oncology medicines. The model does not observe patient outcomes or treatment delays, "
         "so availability metrics cannot be interpreted as measured clinical benefit. The CO2 and waste results "
-        "are linear proxies based on urgent orders avoided, not measured environmental impacts.")
+        f"are linear proxies based on urgent orders avoided, not measured environmental impacts: under the "
+        f"paper's factors, S5 avoids about "
+        f"{N.table('comparison_sustainability.csv', 'mean', '{:,.0f}', scenario='S5', kpi='co2_avoided_kg')} "
+        f"kg of CO2 per year relative to S0 (Section 7.5), which says nothing about the hospital's actual "
+        f"emissions.")
     d.p("Important limitations include uncertain ordering-cost interpretation; incomplete free-text event "
         "matching; the mismatch between the June 2025 inventory snapshot and 2023-2024 demand; proxy assumptions "
         "for demand and urgent replenishment; and discrepancies between the source paper and dataset. The "
@@ -591,12 +747,112 @@ def build_paper(out_dir=None) -> None:
         "inventory and patient-flow records, and evaluate clinical and environmental outcomes using measured "
         "data rather than proxies.")
 
-    # ---------------- references + appendix ----------------
+    # ---------------- appendices first, references last ----------------
+    d.h("Appendix A - Assumptions log", 1)
+    d.table(ass[["ID", "Statement", "Reason"]], "Modelling assumptions (full statements)")
+
+    # ---------------- Appendix B: full model ----------------
+    d.h("Appendix B - Full model formulation", 1)
+    d.h("B.1 Sets and indices", 2)
+    d.table(pd.DataFrame([
+        ["I", f"modelled drugs ({n_sel} of the {n_all} on the stock sheet)"],
+        ["K", f"service-factor menu, z_k in {{{fmt_list(optimization.Z_MENU)}}}"],
+        ["t", f"simulation days, t = 1..T with T = {warm} warm-up + {evald} evaluation days"],
+    ], columns=["Symbol", "Meaning"]), "Sets and indices")
+    d.h("B.2 Parameters", 2)
+    d.table(pd.DataFrame([
+        ["D_i, sigma_d,i", "mean and standard deviation of daily demand", "monthly stock sheet (Z-class: A-07)"],
+        ["L_i, sigma_L,i", "mean and standard deviation of the replenishment lead time", "empirical purchase records (A-05)"],
+        ["p_i", "unit price (CLP)", "stock sheet, Precio Prom Pond"],
+        ["Da_i", "annual demand (units)", "12 x mean monthly demand"],
+        ["K", f"ordering cost per order (CLP)", f"procurement cost workbook ({K_} CLP, A-03)"],
+        ["h", f"holding cost per unit-year (CLP)", f"finance unit workbook ({h_} CLP, A-04)"],
+        ["w_i", "priority weight = abc_weight_i * (1 + LRI_i), with A=3, B=2, C=1", "derived (ABC class and LRI)"],
+        ["N_i", "expected orders per year = Da_i / Q_i", "derived (EOQ cycle length)"],
+        ["sigma_i", "demand uncertainty over the cycle (two bases, B.3)", "derived"],
+        ["G(z)", "standard normal loss function phi(z) - z(1 - Phi(z))", "closed form"],
+        ["ES_ik", "expected shortage per cycle = sigma_i * G(z_k)", "derived"],
+    ], columns=["Symbol", "Meaning", "Source"]), "Parameters of the allocation models")
+    d.h("B.3 Service-factor allocation MILP (S3, S5)", 2)
+    d.eq([
+        "min  sum_i sum_k  w_i * N_i * ES_ik * x_ik",
+        "s.t. sum_k x_ik = 1                              for every drug i",
+        "     sum_i sum_k p_i * z_k * sigma_i * x_ik <= B  (safety-stock budget, CLP)",
+        "     x_ik in {0,1}",
+        "",
+        "B = sum_i p_i * z_i(S2) * sigma_i          ES_ik = sigma_i * G(z_k)",
+    ])
+    d.bullets([
+        "S3 uses the paper's uncertainty basis sigma_i = sigma_d,i * sqrt(L_i).",
+        "S5 uses the lead-time-aware basis sigma_i = sqrt(L_i * sigma_d,i^2 + D_i^2 * sigma_L,i^2).",
+        "The budget B is the safety-stock value the paper's own S2 rule commits on the same basis, so the "
+        "comparison is budget-neutral.",
+        "Assertions checked at solve time: the S2 assignment is feasible, and the optimised objective is no "
+        "worse than the S2 objective.",
+        "All monetary quantities are scaled to millions of CLP before solving (CBC conditioning).",
+    ])
+    d.h("B.4 Goal programme (S4)", 2)
+    d.p("S4 works on the lead-time-aware basis of S5 with the same budget B. Deviations d1-, d2-, d3+ >= 0 "
+        "measure the shortfall from two service targets and the overrun of the budget:")
+    d.eq([
+        f"G1: fill rate of A-class drugs >= {goal_programming.FILL_TARGET_A:.2f}:  "
+        f"sum_{{i in A}} D_i (1 - ES_i/Q_i) + d1- >= {goal_programming.FILL_TARGET_A:.2f} * sum_{{i in A}} D_i",
+        f"G2: overall fill rate >= {goal_programming.FILL_TARGET_ALL:.2f}:  "
+        f"sum_i D_i (1 - ES_i/Q_i) + d2- >= {goal_programming.FILL_TARGET_ALL:.2f} * sum_i D_i",
+        "G3: safety-stock value <= B:  sum_i p_i z_i sigma_i - d3+ <= B",
+        "",
+        "W1 (balanced):        minimise 100*d1-/t1 + 100*d2-/t2 + d3+/B",
+        "W2 (service-first):   minimise 1000*d1-/t1 + 500*d2-/t2 + d3+/B   (sensitivity)",
+        "",
+        f"t1 = {goal_programming.FILL_TARGET_A:.2f} * sum_{{i in A}} D_i    "
+        f"t2 = {goal_programming.FILL_TARGET_ALL:.2f} * sum_i D_i",
+    ])
+    d.p("With EOQ-sized cycles the expected per-cycle fill rates are already about 99.8%, so the three "
+        "goals are met with zero deviation and many allocations remain optimal. Both weight sets therefore "
+        "carry an exact two-stage lexicographic solve: stage 1 minimises the weighted deviations; stage 2 "
+        "holds them at that optimum and minimises the weighted expected shortage (the S3/S5 objective on "
+        "the same basis). Among zero-deviation solutions the solver then deterministically sends service to "
+        "high-risk, high-weight drugs first instead of stopping at an arbitrary vertex. W1 becomes scenario "
+        "S4; W2 is reported as a sensitivity (the two coincide in the reported run).")
+    d.h("B.5 From solution to policy", 2)
+    d.p("Every solution is mapped back to a reorder point s_i = D_i * L_i + z_i * sigma_i with the EOQ "
+        "order quantity Q_i, and simulated in the same engine on the same common random numbers as "
+        "S0/S1/S2, so all comparisons in Section 7 are paired.")
+
+    # ---------------- Appendix C: parameter table ----------------
+    d.h("Appendix C - Parameter values", 1)
+    d.table(pd.DataFrame([
+        ["Ordering cost K (CLP per order)", K_, "Costos de proceso de compra.xlsx (A-03)"],
+        ["Holding cost h (CLP per unit-year)", h_, "Costos indirectos Unidad de Finanzas.xlsx (A-04)"],
+        ["Service-factor menu", f"{{{fmt_list(optimization.Z_MENU)}}}", "our design choice"],
+        ["Base service factor z", N.cfg("SERVICE_LEVEL_BASE", "{:.2f}"), "paper's 95% base"],
+        ["Risk-lookup factors (High LRI / fast movers / routine / default)",
+         f"{config.Z_HIGH_LRI:.2f} / {config.Z_AX_AY_BX:.2f} / {config.Z_CX_CY_LOW:.2f} / {config.Z_DEFAULT:.2f}",
+         "paper's lookup rule"],
+        ["LRI weights (dPR, CV, LTVar, Events, ABCXYZ)",
+         f"{wts['dpr']:.2f}, {wts['cv']:.2f}, {wts['lt_var']:.2f}, {wts['events']:.2f}, {wts['abc_xyz']:.2f}",
+         "paper section 2.1.2"],
+        ["LRI tier thresholds (High / Medium)",
+         f"{N.cfg('LRI_HIGH', '{:.2f}')} / {N.cfg('LRI_MEDIUM', '{:.2f}')}", "paper section 2.1.2"],
+        ["ABC value thresholds (A / B)",
+         f"{N.cfg('ABC_A_THRESHOLD', '{:.0%}')} / {N.cfg('ABC_B_THRESHOLD', '{:.0%}')}", "paper's ABC rule"],
+        ["XYZ CV thresholds (X / Y)",
+         f"{N.cfg('XYZ_X_THRESHOLD', '{:.2f}')} / {N.cfg('XYZ_Y_THRESHOLD', '{:.2f}')}", "paper's XYZ rule"],
+        ["Replications", N.cfg("R_REPLICATIONS", "{:,.0f}"), "A-15"],
+        ["Warm-up / evaluation days", f"{warm} / {evald}", "A-10, A-15"],
+        ["Master seed", N.cfg("SEED"), "A-16"],
+        ["Urgent-order lead time / premium",
+         f"{N.cfg('URGENT_LT_DAYS')} days / {N.cfg('URGENT_PREMIUM', '{:,.0f}')} CLP", "A-12 (no data)"],
+        ["CO2 / waste per urgent order avoided",
+         f"{N.cfg('CO2_KG_PER_UNIT_AVOIDED', '{:,.0f}')} kg / {N.cfg('WASTE_KG_PER_UNIT_AVOIDED', '{:,.0f}')} kg",
+         "paper's proxies (A-14)"],
+        ["Demand block length", f"{N.cfg('BLOCK_DAYS')} days", "A-11"],
+    ], columns=["Parameter", "Value", "Source"]), "Model constants used throughout the study")
+
+    # ---------------- references (last section) ----------------
     d.h("References", 1)
     for i, e in enumerate(parse_bib(), 1):
         d.p(ieee(e, i))
-    d.h("Appendix A - Assumptions log", 1)
-    d.table(ass[["ID", "Statement", "Reason"]], "Modelling assumptions (full statements)")
 
     # ---------------- write ----------------
     md_path, docx_path = out_dir / "mini_research_paper.md", out_dir / "mini_research_paper.docx"

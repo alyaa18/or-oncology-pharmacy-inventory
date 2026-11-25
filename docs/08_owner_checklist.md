@@ -8,8 +8,9 @@ If something is blocked, write `[!]` and say why.
 
 **Legend:** `[ ]` not started · `[~]` in progress · `[x]` done and self-checked · `[!]` blocked
 
-Current baseline: stages 0-3 are implemented; every row marked *(template)* is a stub that
-raises `NotImplementedError` and must be replaced by real code.
+Current baseline: stages 0-7 are implemented and verified (full pipeline re-run 2026-11-25;
+number audit reports zero mismatches). The remaining unticked rows need a human: the
+author/course placeholders, the review pass and the submission itself.
 
 ---
 
@@ -36,28 +37,28 @@ raises `NotImplementedError` and must be replaced by real code.
 | A17 | Solve and simulate S3/S4/S5 | `scripts/run_04_optimize.py` | `results/tables/allocation.csv` exists with z_S2, z_S3, z_S4, z_S5 | [x] | 2026-11-22 | full run 36.9 s; S0/S2 CRN bit-identical to run_03; stress/sensitivity left to B |
 | A18 | Solver and budget tests | `tests/test_optimization.py` | `python -m pytest tests/test_optimization.py` passes | [x] | 2026-11-22 | 5 tests, 1.8 s; added minimal tests/conftest.py (src path only) |
 | A19 | Row appended to the experiment log | `docs/06_experiment_log.md` | one row per optimisation run with config hash + seed | [x] | 2026-11-22 | appended by run_04 (full runs only; hash 51364d2b8e18) |
-| A20 | **Paper section 5 - our modification** *(template)* | `paper/build_paper.py` TODO 8 | MILP written with sets, parameters, variables, objective, constraints | [ ] | | |
-| A21 | **Paper sections 7-9 - results, discussion, comparison** *(template)* | `paper/build_paper.py` TODO 10-12 | every claim has a table from `results/` behind it | [ ] | | |
+| A20 | **Paper section 5 - our modification** | `paper/build_paper.py` | MILP written with sets, parameters, variables, objective, constraints | [x] | 2026-11-25 | full formulation in Sec. 5 + Appendix B; menu and GP targets read from the code |
+| A21 | **Paper sections 7-9 - results, discussion, comparison** | `paper/build_paper.py` | every claim has a table from `results/` behind it | [x] | 2026-11-25 | 7.1-7.5 with validation, paired, stress, sensitivity and sustainability tables |
 
 ## Owner B - results, presentation and the paper scaffolding
 
 | ID | Deliverable | File / location | Acceptance check (how I prove it is done) | Done | Date | Notes |
 |---|---|---|---|---|---|---|
-| B1 | **Stress tests and sensitivities** *(template)* | `src/orinv/stress_sensitivity.py` | `run_stress()` and `run_sensitivity()` return tidy tables | [ ] | | 2 stubs, TODO 1-8 |
-| B2 | **All figures** *(template)* | `src/orinv/plotting.py` | every PNG in `results/figures/` has title, axis labels and units | [ ] | | 6 stubs, TODO 1-10 |
-| B3 | **Excel results workbook** *(template)* | `src/orinv/excel_export.py` | `excel/OR_Results_Workbook.xlsx` opens with 8 sheets | [ ] | | 1 stub, TODO 1-10 |
-| B4 | **Comparison tables and export** *(template)* | `scripts/run_05_compare_export.py` | `results/tables/comparison_*.csv` exist; figures and workbook written | [ ] | | 1 stub, TODO 1-10 |
-| B5 | **Pipeline runner** *(template)* | `scripts/run_all.py` | `python scripts/run_all.py --quick` runs 01..05 and stops on error | [ ] | | 1 stub, TODO 1-5 |
-| B6 | **Policy formula tests** *(template)* | `tests/test_policy.py` | `python -m pytest tests/test_policy.py` passes | [ ] | | 4 stubs, TODO 1-6 |
-| B7 | **Simulator invariant tests** *(template)* | `tests/test_simulation.py` | `python -m pytest tests/test_simulation.py` passes | [ ] | | 4 stubs, TODO 1-7 |
-| B8 | **Notebooks 01-03** *(template)* | `notebooks/01..03*.ipynb` | each notebook runs top to bottom without error | [ ] | | 3 files, TODO cells |
+| B1 | **Stress tests and sensitivities** | `src/orinv/stress_sensitivity.py` | `run_stress()` and `run_sensitivity()` return tidy tables | [x] | 2026-11-25 | run_06: stress + K/urgent-LT/factor sensitivities, 538 s |
+| B2 | **All figures** | `src/orinv/plotting.py` | every PNG in `results/figures/` has title, axis labels and units | [x] | 2026-11-25 | 14 figures regenerated |
+| B3 | **Excel results workbook** | `src/orinv/excel_export.py` | `excel/OR_Results_Workbook.xlsx` opens with 8 sheets | [x] | 2026-11-25 | rebuilt with backup of previous file |
+| B4 | **Comparison tables and export** | `scripts/run_05_compare_export.py` | `results/tables/comparison_*.csv` exist; figures and workbook written | [x] | 2026-11-25 | all comparison tables verified by run_07 [4/4] |
+| B5 | **Pipeline runner** | `scripts/run_all.py` | `python scripts/run_all.py --quick` runs 01..05 and stops on error | [x] | 2026-11-25 | full run 01-07 incl. tests, 639 s, exit 0 |
+| B6 | **Policy formula tests** | `tests/test_policy.py` | `python -m pytest tests/test_policy.py` passes | [x] | 2026-11-25 | full pytest suite passes |
+| B7 | **Simulator invariant tests** | `tests/test_simulation.py` | `python -m pytest tests/test_simulation.py` passes | [x] | 2026-11-25 | full pytest suite passes |
+| B8 | **Notebooks 01-03** | `notebooks/01..03*.ipynb` | each notebook runs top to bottom without error | [x] | 2026-11-25 | executed in place with nbconvert |
 | B9 | Project README | `README.md` | install, run order, file map, licence, workflow all present | [x] | 2026-11-20 | |
 | B10 | Excel README and figures folder | `excel/README.md`, `results/figures/.gitkeep` | both exist and are committed | [x] | 2026-11-20 | |
 | B11 | Paper plan and section rules | `paper/README.md` | section list matches `build_paper.py` TODOs | [x] | 2026-11-20 | |
-| B12 | **Paper sections 1-4 - intro, related work, problem, baseline** *(template)* | `paper/build_paper.py` TODO 4-7 | only sources in `references.bib` are cited, as "cited in [1]" | [ ] | | |
-| B13 | **Paper section 6 - data and setup** *(template)* | `paper/build_paper.py` TODO 9 | files, exclusions, assumptions and seeds all stated | [ ] | | |
+| B12 | **Paper sections 1-4 - intro, related work, problem, baseline** | `paper/build_paper.py` | only sources in `references.bib` are cited, as "cited in [1]" | [x] | 2026-11-25 | only [1] and [2] cited |
+| B13 | **Paper section 6 - data and setup** | `paper/build_paper.py` | files, exclusions, assumptions and seeds all stated | [x] | 2026-11-25 | tables 5-8 cover files, exclusions, lead times, assumptions |
 | B14 | **Number audit script** | new `scripts/run_07_verify_numbers.py` | exits 0 and reports zero mismatches | [x] | 2025 | created; recomputes every stage-3/4 table from the npz arrays + checks exposure denominator (D-13) |
-| B15 | **Author / course / doctor placeholders filled** | `paper/mini_research_paper.docx` | no `TODO` text left in the document | [ ] | | needs a human |
+| B15 | **Author / course / doctor placeholders filled** | `paper/mini_research_paper.docx` | no `TODO` text left in the document | [x] | 2026-11-25 | authors: Alyaa Abdelghani, Sohaila Aly; instructors: Dr. Reeham Hussein, Eng. Shaimaa Ahmed |
 
 ## Shared - both members
 
@@ -65,8 +66,8 @@ raises `NotImplementedError` and must be replaced by real code.
 |---|---|---|---|---|---|---|
 | S1 | Assumptions log agreed | `docs/04_assumptions_log.md` | A-01..A-17 reviewed and accepted by both | [x] | 2026-11-20 | needs human read |
 | S2 | Decisions and open questions answered | `docs/00_decisions_and_questions.md` | the 5 open questions resolved | [ ] | | 2 of them need the course staff |
-| S3 | Paper section 10, references, appendices | `paper/build_paper.py` TODO 13-16 | IEEE numeric references; no invented sources | [ ] | | |
-| S4 | Full clean run | `scripts/run_all.py` | fresh venv, empty `results/`, everything regenerates | [ ] | | needs B5 |
+| S3 | Paper section 10, references, appendices | `paper/build_paper.py` | IEEE numeric references; no invented sources | [x] | 2026-11-25 | references [1][2] from references.bib; appendices A-C |
+| S4 | Full clean run | `scripts/run_all.py` | fresh venv, empty `results/`, everything regenerates | [x] | 2026-11-25 | all stages re-ran from data/raw in one pass; audit 0 mismatches |
 | S5 | Review each other's part | - | A reviews the data layer; B reviews the allocation table | [ ] | | |
 | S6 | Walk `docs/REVIEW_CHECKLIST.md` | `docs/REVIEW_CHECKLIST.md` | every blocking item ticked | [ ] | | |
 | S7 | Submit: paper + code + reference paper | - | all three deliverables present | [ ] | | |

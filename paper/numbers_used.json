@@ -76,7 +76,7 @@
    "kpi": "fill_rate"
   },
   "fmt": "{:,.1f}",
-  "value": 97.16475331165933,
+  "value": 97.16475331165931,
   "text": "97.2"
  },
  {
@@ -89,7 +89,7 @@
    "kpi": "fill_rate"
   },
   "fmt": "{:,.1f}",
-  "value": 98.77066367449136,
+  "value": 98.77066367449137,
   "text": "98.8"
  },
  {
@@ -181,7 +181,7 @@
    "kpi": "fill_rate"
   },
   "fmt": "{:.1f}",
-  "value": 92.85385247237748,
+  "value": 92.85383987706109,
   "text": "92.9"
  },
  {
@@ -195,7 +195,7 @@
    "kpi": "fill_rate"
   },
   "fmt": "{:.1f}",
-  "value": 95.34324324496396,
+  "value": 95.34324487915973,
   "text": "95.3"
  },
  {
@@ -617,6 +617,81 @@
  },
  {
   "kind": "table",
+  "table": "validation_segment_agreement.csv",
+  "column": "0",
+  "agg": "first",
+  "filters": {
+   "index": "n_same_segment"
+  },
+  "fmt": "{:.0f}",
+  "value": 88.0,
+  "text": "88"
+ },
+ {
+  "kind": "table",
+  "table": "validation_segment_agreement.csv",
+  "column": "0",
+  "agg": "first",
+  "filters": {
+   "index": "pct_same_segment"
+  },
+  "fmt": "{:.1f}",
+  "value": 97.78,
+  "text": "97.8"
+ },
+ {
+  "kind": "table",
+  "table": "allocation.csv",
+  "column": null,
+  "agg": "count",
+  "filters": {
+   "z_S3": 2.33
+  },
+  "fmt": "{:,.0f}",
+  "value": 75.0,
+  "text": "75"
+ },
+ {
+  "kind": "table",
+  "table": "allocation.csv",
+  "column": null,
+  "agg": "count",
+  "filters": {
+   "z_S5": 2.33
+  },
+  "fmt": "{:,.0f}",
+  "value": 74.0,
+  "text": "74"
+ },
+ {
+  "kind": "config",
+  "name": "CO2_KG_PER_UNIT_AVOIDED",
+  "fmt": "{:,.0f}",
+  "value": 50.0,
+  "text": "50"
+ },
+ {
+  "kind": "config",
+  "name": "WASTE_KG_PER_UNIT_AVOIDED",
+  "fmt": "{:,.0f}",
+  "value": 2.0,
+  "text": "2"
+ },
+ {
+  "kind": "table",
+  "table": "comparison_sustainability.csv",
+  "column": "mean",
+  "agg": "first",
+  "filters": {
+   "scenario": "S5",
+   "kpi": "co2_avoided_kg"
+  },
+  "fmt": "{:,.0f}",
+  "value": 6776.2,
+  "text": "6,776"
+ },
+ {
+  "kind": "table",
   "table": "comparison_kpis.csv",
   "column": "mean",
   "agg": "first",
@@ -625,7 +700,7 @@
    "kpi": "fill_rate"
   },
   "fmt": "{:.2f}",
-  "value": 97.16475331165933,
+  "value": 97.16475331165931,
   "text": "97.16"
  },
  {
@@ -638,7 +713,7 @@
    "kpi": "fill_rate"
   },
   "fmt": "{:.2f}",
-  "value": 98.77066367449136,
+  "value": 98.77066367449137,
   "text": "98.77"
  },
  {
@@ -692,5 +767,103 @@
   "fmt": "{:,.0f}",
   "value": 7488507.303313017,
   "text": "7,488,507"
+ },
+ {
+  "kind": "config",
+  "name": "SERVICE_LEVEL_BASE",
+  "fmt": "{:.2f}",
+  "value": 1.65,
+  "text": "1.65"
+ },
+ {
+  "kind": "config",
+  "name": "LRI_HIGH",
+  "fmt": "{:.2f}",
+  "value": 0.7,
+  "text": "0.70"
+ },
+ {
+  "kind": "config",
+  "name": "LRI_MEDIUM",
+  "fmt": "{:.2f}",
+  "value": 0.4,
+  "text": "0.40"
+ },
+ {
+  "kind": "config",
+  "name": "ABC_A_THRESHOLD",
+  "fmt": "{:.0%}",
+  "value": 0.8,
+  "text": "80%"
+ },
+ {
+  "kind": "config",
+  "name": "ABC_B_THRESHOLD",
+  "fmt": "{:.0%}",
+  "value": 0.95,
+  "text": "95%"
+ },
+ {
+  "kind": "config",
+  "name": "XYZ_X_THRESHOLD",
+  "fmt": "{:.2f}",
+  "value": 0.25,
+  "text": "0.25"
+ },
+ {
+  "kind": "config",
+  "name": "XYZ_Y_THRESHOLD",
+  "fmt": "{:.2f}",
+  "value": 0.5,
+  "text": "0.50"
+ },
+ {
+  "kind": "config",
+  "name": "R_REPLICATIONS",
+  "fmt": "{:,.0f}",
+  "value": 1000.0,
+  "text": "1,000"
+ },
+ {
+  "kind": "config",
+  "name": "SEED",
+  "fmt": "{}",
+  "value": 20260401.0,
+  "text": "20260401"
+ },
+ {
+  "kind": "config",
+  "name": "URGENT_LT_DAYS",
+  "fmt": "{}",
+  "value": 3.0,
+  "text": "3"
+ },
+ {
+  "kind": "config",
+  "name": "URGENT_PREMIUM",
+  "fmt": "{:,.0f}",
+  "value": 0.0,
+  "text": "0"
+ },
+ {
+  "kind": "config",
+  "name": "CO2_KG_PER_UNIT_AVOIDED",
+  "fmt": "{:,.0f}",
+  "value": 50.0,
+  "text": "50"
+ },
+ {
+  "kind": "config",
+  "name": "WASTE_KG_PER_UNIT_AVOIDED",
+  "fmt": "{:,.0f}",
+  "value": 2.0,
+  "text": "2"
+ },
+ {
+  "kind": "config",
+  "name": "BLOCK_DAYS",
+  "fmt": "{}",
+  "value": 30.0,
+  "text": "30"
  }
 ]

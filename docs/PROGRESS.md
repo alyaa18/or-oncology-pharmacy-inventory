@@ -9,10 +9,10 @@ Each entry: stage, what was done, checks passed/failed, open issues, commit.
 | 1 | Data | done | stage1 |
 | 2 | Descriptive baseline | done | stage2 |
 | 3 | Simulator | done | stage3 |
-| 4 | Optimisation (our modification) | in progress | - |
-| 5 | Comparison, figures, Excel | pending | - |
-| 6 | Paper draft | pending | - |
-| 7 | Final verification | pending | - |
+| 4 | Optimisation (our modification) | done | - |
+| 5 | Comparison, figures, Excel | done | - |
+| 6 | Paper draft | done | - |
+| 7 | Final verification | done | - |
 
 ---
 
@@ -139,3 +139,76 @@ Each entry: stage, what was done, checks passed/failed, open issues, commit.
 - The requested TODO(BUG) comment in kpis.py was NOT added: the CO2/waste basis was already
   corrected in commit 644529c and the code now uses urgent orders, so the comment would be false.
 
+
+## Stage 5 - Comparison, figures, Excel workbook
+
+**Done**
+- `run_05_compare_export.py` builds every `comparison_*.csv` from the npz arrays
+  (kpis.summarise / paired_differences / subset / sustainability / fill-by-segment),
+  copies the allocation table, and calls `plotting` (14 figures) and `excel_export`
+  (workbook with a backup of any previous file).
+- `run_06_stress.py` + `stress_sensitivity.py`: stress tests (base, lead time x1.5,
+  5% chance of a 60-day delay) on S0/S2/S3/S5 and sensitivities (K x {0.5,1,5,25} with
+  the optimiser re-solved per level, urgent lead time 2/3/7 days, sustainability factors).
+
+**Checks**
+- PASS: `python scripts/run_all.py --tests` runs stages 01-07 end to end (pytest 6.8 s,
+  full pipeline 639 s) and stops on nothing.
+- PASS: run_05 asserts S0/S2 CRN bit-identity between run_03 and run_04 npz arrays.
+
+**Open issues**
+- The stress script re-simulates the base variant, so its base rows can differ from
+  `scenario_kpis.csv` in the 6th decimal (CRN chunking); both come from results and the
+  paper rounds them to the same value.
+
+## Stage 6 - Paper draft
+
+**Done**
+- `paper/build_paper.py` generates the full paper (`.docx` + `.md`, 21 tables, 6 figures,
+  86 audited numbers). Sections 1-10, IEEE references and Appendices A-C: assumptions log,
+  full model formulation (sets, parameters, MILP, goal programme) and a parameter table.
+- Section 7 restructured: 7.1 baseline validation (segment agreement + headline drugs),
+  7.2 scenario comparison (portfolio KPIs + paired differences vs S2), 7.3 stress,
+  7.4 sensitivity (K + urgent lead time), 7.5 sustainability proxy. All result numbers
+  are rounded per KPI but read verbatim from `results/tables/`.
+- S4/S5 coincidence is stated only when the allocation table actually coincides
+  (it does in the reported run).
+
+**Checks**
+- PASS: docx opens (python-docx: 184 paragraphs, 21 tables, 6 images); md and docx are
+  regenerated together by one script.
+- PASS: every printed number is either fetched through the audit Registry (recorded in
+  `paper/numbers_used.json`) or read directly from a results table.
+
+**Open issues**
+- Author / course / instructor placeholders still need a human (B15).
+
+## Stage 7 - Final verification
+
+**Done**
+- Found and fixed a stale-artifact problem: commit 3cc8b32 held pre-D-13 comparison /
+  stress / sensitivity tables and a pre-D-13 paper, so the paper's Table 11 showed the old
+  425-day exposure denominator while its own D-13 note claimed the corrected 365-day basis.
+- Full regeneration via `scripts/run_all.py --tests`; every table, figure, workbook and
+  both paper files rebuilt from `data/raw/` in one deterministic pass (seed 20260401).
+- `run_07_verify_numbers.py` extended with a `[4/4]` check that recomputes
+  `comparison_kpis`, `comparison_paired_vs_S0/S2` and `comparison_sustainability` from the
+  npz arrays, so the comparison layer can no longer drift silently.
+
+**Checks**
+- PASS: `python scripts/run_07_verify_numbers.py` exits 0: zero mismatches across stage-3,
+  stage-4, convergence and comparison tables; exposure denominator asserted (365 days).
+- PASS: `python -m pytest tests/` (all test modules) passes.
+- PASS: Table 11 now shows S0 exposure 0.817% (was 0.702%), consistent with D-13.
+
+**Open issues**
+- Human items from `docs/REVIEW_CHECKLIST.md` remain: Zenodo author names in
+  `references.bib`, the K unit question, and the author/course/instructor placeholders.
+
+## Stage 7 - addendum (2026-11-25)
+
+- Title block filled in: authors Alyaa Abdelghani and Sohaila Aly, instructors Dr. Reeham
+  Hussein and Eng. Shaimaa Ahmed (course unchanged). Appendices A-C now precede the
+  References section, which is the last section of the paper. Regenerated docx + md.
+- Remaining human items: Zenodo dataset author names in `references.bib` (item 1 of
+  `docs/REVIEW_CHECKLIST.md`), the K-unit question, and the final review pass.

@@ -19,7 +19,9 @@ through this list.**
       flagged `ambiguous_multi` (mostly Lenvatinib/Lenalidomide without strength) and were left
       unassigned; two Sunitinib complaints (37.5 mg) were assigned to the 50 mg presentation
       because it is the only one in the FO list.
-- [ ] **Author / course / doctor placeholders** in `paper/mini_research_paper.docx`.
+- [x] **Author / course / doctor placeholders** in `paper/mini_research_paper.docx`.
+      Filled 2026-11-25: authors Alyaa Abdelghani and Sohaila Aly; instructors
+      Dr. Reeham Hussein and Eng. Shaimaa Ahmed; course Operations Research in Healthcare.
 
 ## 2. Numbers to cross-check against `results/`
 

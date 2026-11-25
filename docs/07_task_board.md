@@ -29,24 +29,24 @@ than letting them drift silently.
 | S5 lead-time-aware MILP and S3/S4/S5 registration (`scenarios.py`) | A | done | week 4 |
 | Solve and simulate S3/S4/S5 (`scripts/run_04_optimize.py`) | A | done | week 4 |
 | Solver and budget tests (`tests/test_optimization.py`) | A | done | week 4 |
-| Stress tests and sensitivity analyses (`stress_sensitivity.py`) - *template* | B | todo | week 5 |
-| Paper section 5, our modification - *template* | A | todo | week 5 |
-| Paper sections 7-9, results / discussion / comparison - *template* | A | todo | week 6 |
-| Figures (`plotting.py`) - *template* | B | todo | week 5 |
-| Excel workbook (`excel_export.py`) - *template* | B | todo | week 5 |
-| Comparison tables and export (`scripts/run_05_compare_export.py`) - *template* | B | todo | week 5 |
-| Pipeline runner (`scripts/run_all.py`) - *template* | B | todo | week 5 |
-| Policy and simulator tests (`tests/test_policy.py`, `tests/test_simulation.py`) - *template* | B | todo | week 5 |
-| Notebooks 01-03 - *template* | B | todo | week 6 |
+| Stress tests and sensitivity analyses (`stress_sensitivity.py`) | B | done | week 5 |
+| Paper section 5, our modification | A | done | week 5 |
+| Paper sections 7-9, results / discussion / comparison | A | done | week 6 |
+| Figures (`plotting.py`) | B | done | week 5 |
+| Excel workbook (`excel_export.py`) | B | done | week 5 |
+| Comparison tables and export (`scripts/run_05_compare_export.py`) | B | done | week 5 |
+| Pipeline runner (`scripts/run_all.py`) | B | done | week 5 |
+| Policy and simulator tests (`tests/test_policy.py`, `tests/test_simulation.py`) | B | done | week 5 |
+| Notebooks 01-03 | B | done | week 6 |
 | `README.md`, `excel/README.md`, `results/figures/.gitkeep` | B | done (templates) | week 1 |
-| Paper sections 1-4 and 6, intro / related work / problem / baseline / setup | B | todo | week 5 |
-| Paper section 10, references, appendices | both | todo | week 6 |
+| Paper sections 1-4 and 6, intro / related work / problem / baseline / setup | B | done | week 5 |
+| Paper section 10, references, appendices | both | done | week 6 |
 | Agree on assumptions log entries (`docs/04_assumptions_log.md`) | both | done | week 1 |
 | Read the paper and confirm the method summary | both | pending (human) | week 1 |
-| Final number audit: every number traceable to `results/` | both | todo | week 6 |
-| Fill author / course / doctor placeholders | both | pending (human) | week 6 |
-| Review the other member's part | both | todo | week 6 |
-| Submit: paper, code, reference paper | both | todo | week 6 |
+| Final number audit: every number traceable to `results/` | both | done | week 6 |
+| Fill author / course / doctor placeholders | both | done | week 6 |
+| Review the other member's part | both | pending (human) | week 6 |
+| Submit: paper, code, reference paper | both | pending (human) | week 6 |
 
 ## Notes
 
