@@ -21,8 +21,8 @@ WEIGHT_SETS = {
 }
 
 # Fill-rate goals (docs/02_model_formulation.md, modification 2).
-FILL_TARGET_A = 0.97      # G1: A-class fill rate
-FILL_TARGET_ALL = 0.95    # G2: overall fill rate
+FILL_TARGET_A = 0.93    # G1: A-class fill rate
+FILL_TARGET_ALL = 0.95 # G2: overall fill rate
 
 # Lexicographic tie-breaker weight: the formulation adds 1e-6 * sum w_i * N_i * ES_ik * x_ik
 # to the deviation objective so zero-deviation solutions are resolved deterministically

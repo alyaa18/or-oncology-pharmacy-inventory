@@ -63,10 +63,8 @@ python -c "import pulp; print(pulp.listSolvers(onlyAvailable=True))"
 | `scripts/run_04_optimize.py` | solve and simulate S3/S4/S5 - *template* | A |
 | `scripts/run_05_compare_export.py` | comparison, figures, Excel - *template* | B |
 | `scripts/run_all.py` | run the pipeline in order - *template* | B |
-| `tests/test_policy.py` | policy formula tests - *template* | B |
-| `tests/test_simulation.py` | simulator invariant tests - *template* | B |
-| `tests/test_optimization.py` | solver and budget tests - *template* | A |
-| `notebooks/01..03` | exploration, validation, results - *template* | B |
+| `scripts/run_08_show_results.py` | print key result tables to the terminal | shared |
+| `tests/` | policy / simulation / solver / stress tests | A/B |
 | `paper/build_paper.py` | build the `.docx` and `.md` from `results/` - *template* | shared |
 | `paper/README.md` | section list and writing rules | shared |
 | `docs/` | progress, decisions, formulation, dictionary, assumptions, discrepancies | shared |

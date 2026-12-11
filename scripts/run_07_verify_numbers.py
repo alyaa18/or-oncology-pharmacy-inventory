@@ -14,11 +14,12 @@ USED BY : docs/08_owner_checklist.md item B14.
 
 Usage
 -----
-    python scripts/run_07_verify_numbers.py
+    python scripts/run_07_verify_numbers.py [--quick]
 """
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -121,6 +122,14 @@ def verify_run(npz_path: Path, tables: dict[str, str], results: dict,
 
 
 def main(argv: list[str] | None = None) -> int:
+    global EXPECTED_REPS
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--quick", action="store_true",
+                    help="expect the 60-replication smoke-test runs")
+    args = ap.parse_args(argv)
+    if args.quick:
+        EXPECTED_REPS = 60
+
     lines: list[str] = []
 
     def log(msg: str = "") -> None:

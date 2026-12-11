@@ -1,10 +1,10 @@
  Risk-informed inventory control for a public oncology pharmacy: reproducing a published framework and testing a budget-constrained optimisation of service levels
 
-**Authors:** Alyaa Abdelghani and Sohaila Aly   **Course:** Operations Research in Healthcare   **Instructors:** Dr. Reeham Hussein and Eng. Shaimaa Ahmed   **Date:** 25 November 2026
+**Authors:** Alyaa Abdelghani and Sohaila Aly   **Course:** Operations Research in Healthcare   **Instructors:** Dr. Reeham Hussein and Eng. Shaimaa Ahmed   **Date:** 11 December 2026
 
 # Abstract
 
-Stockouts of cancer drugs interrupt treatment and push hospital pharmacies into expensive urgent purchases. We reproduce and extend the risk-informed inventory framework of Rojas and Castro [1] using the public records of an oncology hospital [2]. 90 drugs are classified by value and demand variability, scored with a Logistic Risk Index and given (s,Q) reorder rules; policies are compared in a daily Monte Carlo simulation of 1,000 years with common random numbers. The reproduction confirms the published direction: against the hospital's current rules, the risk-informed policy (S2) raises the fill rate from 97.2% to 98.8% and cuts urgent orders from 142 to 50 per year, yet it improves little on a plain recalculation of reorder points. We then add a budget-constrained optimisation of per-drug service levels (a mixed-integer programme) and a goal-programming variant. With the same safety-stock budget, the optimised scenarios reach fill rates of 99.03% (S3) and 99.99% (S5) and cut urgent orders to 34 and 7 per year, but they cost more than S2 and obtain this by lowering service for the most expensive drugs. Stress tests show that S2 falls below the current rules, at 92.9% against 95.3%, when lead times are 50% longer.
+Stockouts of cancer drugs interrupt treatment and push hospital pharmacies into expensive urgent purchases. We reproduce and extend the risk-informed inventory framework of Rojas and Castro [1] using the public records of an oncology hospital [2]. 90 drugs are classified by value and demand variability, scored with a Logistic Risk Index and given (s,Q) reorder rules; policies are compared in a daily Monte Carlo simulation of 1,000 years with common random numbers. The reproduction confirms the published direction: against the hospital's current rules, the risk-informed policy (S2) raises the fill rate from 97.1% to 98.8% and cuts urgent orders from 146 to 49 per year, yet it improves little on a plain recalculation of reorder points. We then add a budget-constrained optimisation of per-drug service levels (a mixed-integer programme) and a goal-programming variant. With the same safety-stock budget, the optimised scenarios reach fill rates of 98.95% (S3) and 99.99% (S5) and cut urgent orders to 34 and 6 per year, but they cost more than S2 and obtain this by lowering service for the most expensive drugs. Stress tests show that S2 falls below the current rules, at 93.3% against 95.3%, when lead times are 50% longer.
 
 **Keywords:** inventory management; oncology pharmacy; Monte Carlo simulation; ABC-XYZ analysis; mixed-integer linear programming; healthcare operations.
 
@@ -153,7 +153,7 @@ S5: sigma_i = sqrt(L_i * sigma_d,i^2 + D_i^2 * sigma_L,i^2)
 
 Here p_i is unit price, D_i and sigma_d,i are daily demand mean and standard deviation, L_i and sigma_L,i are empirical lead-time mean and standard deviation, N_i = Da_i / Q_i is the expected number of annual orders, and w_i combines ABC priority with the Logistic Risk Index. The budget B equals the safety-stock value under S2 on the corresponding uncertainty basis. The model checks that the S2 assignment is feasible and that the optimised objective is no worse than that assignment. S3 uses the paper's demand-uncertainty basis; S5 accounts for both demand and lead-time variability.
 
-The second modification, S4, is a goal programme on the lead-time-aware basis. It selects the same binary service-factor assignments while penalising shortfalls from the target fill rates for the ABC-A group (97%) and the full portfolio (95%), as well as any safety-stock budget overrun. Two weight sets are reported. Since the goals can be met by multiple assignments, an exact two-stage lexicographic solve first minimises goal deviations and then minimises weighted expected shortage among those solutions. Each selected assignment is converted to a reorder point using its service factor and simulated with the same random streams as the baseline scenarios.
+The second modification, S4, is a goal programme on the lead-time-aware basis. It selects the same binary service-factor assignments while penalising shortfalls from the target fill rates for the ABC-A group (93%) and the full portfolio (95%), as well as any safety-stock budget overrun. Two weight sets are reported. Since the goals can be met by multiple assignments, an exact two-stage lexicographic solve first minimises goal deviations and then minimises weighted expected shortage among those solutions. Each selected assignment is converted to a reorder point using its service factor and simulated with the same random streams as the baseline scenarios.
 
 # 6 Data and experimental set-up
 
@@ -275,36 +275,36 @@ The item-level reorder parameters of the headline drugs reproduce the sheet's re
 
 | Scenario | KPI | Mean | 95% CI low | 95% CI high |
 |---|---|---|---|---|
-| S0 | Stockout exposure (% item-days) | 0.817 | 0.811 | 0.824 |
-| S0 | Fill rate (%) | 97.16 | 97.14 | 97.19 |
-| S0 | Urgent orders per year | 142.3 | 141.3 | 143.4 |
-| S0 | Annual total logistic cost (CLP) | 6,987,681 | 6,982,433 | 6,992,930 |
-| S0 | Unmet demand (units/year) | 22,297.6 | 22,111.9 | 22,483.4 |
-| S1 | Stockout exposure (% item-days) | 0.279 | 0.275 | 0.283 |
-| S1 | Fill rate (%) | 98.68 | 98.65 | 98.70 |
-| S1 | Urgent orders per year | 52.2 | 51.4 | 52.9 |
-| S1 | Annual total logistic cost (CLP) | 6,436,778 | 6,430,923 | 6,442,633 |
-| S1 | Unmet demand (units/year) | 10,404.7 | 10,216.8 | 10,592.7 |
-| S2 | Stockout exposure (% item-days) | 0.268 | 0.264 | 0.272 |
-| S2 | Fill rate (%) | 98.77 | 98.75 | 98.79 |
-| S2 | Urgent orders per year | 50.1 | 49.4 | 50.8 |
-| S2 | Annual total logistic cost (CLP) | 6,464,060 | 6,458,493 | 6,469,628 |
-| S2 | Unmet demand (units/year) | 9,671.8 | 9,491.8 | 9,851.8 |
-| S3 | Stockout exposure (% item-days) | 0.180 | 0.177 | 0.183 |
-| S3 | Fill rate (%) | 99.03 | 99.01 | 99.05 |
-| S3 | Urgent orders per year | 34.3 | 33.7 | 34.9 |
-| S3 | Annual total logistic cost (CLP) | 6,600,042 | 6,594,340 | 6,605,744 |
-| S3 | Unmet demand (units/year) | 7,638.2 | 7,479.8 | 7,796.6 |
-| S4 | Stockout exposure (% item-days) | 0.033 | 0.031 | 0.034 |
-| S4 | Fill rate (%) | 99.99 | 99.98 | 99.99 |
-| S4 | Urgent orders per year | 6.8 | 6.5 | 7.1 |
-| S4 | Annual total logistic cost (CLP) | 7,488,507 | 7,482,849 | 7,494,166 |
-| S4 | Unmet demand (units/year) | 110.0 | 99.1 | 120.9 |
-| S5 | Stockout exposure (% item-days) | 0.033 | 0.031 | 0.034 |
-| S5 | Fill rate (%) | 99.99 | 99.98 | 99.99 |
-| S5 | Urgent orders per year | 6.8 | 6.5 | 7.1 |
-| S5 | Annual total logistic cost (CLP) | 7,488,507 | 7,482,849 | 7,494,166 |
-| S5 | Unmet demand (units/year) | 110.0 | 99.1 | 120.9 |
+| S0 | Stockout exposure (% item-days) | 0.841 | 0.813 | 0.870 |
+| S0 | Fill rate (%) | 97.14 | 97.04 | 97.24 |
+| S0 | Urgent orders per year | 146.3 | 141.4 | 151.1 |
+| S0 | Annual total logistic cost (CLP) | 6,984,453 | 6,963,354 | 7,005,552 |
+| S0 | Unmet demand (units/year) | 22,511.2 | 21,729.6 | 23,292.8 |
+| S1 | Stockout exposure (% item-days) | 0.284 | 0.266 | 0.302 |
+| S1 | Fill rate (%) | 98.58 | 98.48 | 98.68 |
+| S1 | Urgent orders per year | 53.1 | 50.0 | 56.3 |
+| S1 | Annual total logistic cost (CLP) | 6,405,547 | 6,385,386 | 6,425,708 |
+| S1 | Unmet demand (units/year) | 11,180.9 | 10,419.1 | 11,942.6 |
+| S2 | Stockout exposure (% item-days) | 0.263 | 0.246 | 0.281 |
+| S2 | Fill rate (%) | 98.82 | 98.73 | 98.91 |
+| S2 | Urgent orders per year | 49.5 | 46.3 | 52.6 |
+| S2 | Annual total logistic cost (CLP) | 6,455,553 | 6,433,017 | 6,478,090 |
+| S2 | Unmet demand (units/year) | 9,298.0 | 8,568.2 | 10,027.8 |
+| S3 | Stockout exposure (% item-days) | 0.181 | 0.168 | 0.194 |
+| S3 | Fill rate (%) | 98.95 | 98.86 | 99.04 |
+| S3 | Urgent orders per year | 34.0 | 31.7 | 36.4 |
+| S3 | Annual total logistic cost (CLP) | 6,580,448 | 6,554,950 | 6,605,945 |
+| S3 | Unmet demand (units/year) | 8,258.6 | 7,537.4 | 8,979.9 |
+| S4 | Stockout exposure (% item-days) | 0.028 | 0.021 | 0.034 |
+| S4 | Fill rate (%) | 99.99 | 99.99 | 100.00 |
+| S4 | Urgent orders per year | 5.9 | 4.6 | 7.1 |
+| S4 | Annual total logistic cost (CLP) | 7,487,087 | 7,466,687 | 7,507,487 |
+| S4 | Unmet demand (units/year) | 70.4 | 32.5 | 108.4 |
+| S5 | Stockout exposure (% item-days) | 0.028 | 0.021 | 0.034 |
+| S5 | Fill rate (%) | 99.99 | 99.99 | 100.00 |
+| S5 | Urgent orders per year | 5.9 | 4.6 | 7.1 |
+| S5 | Annual total logistic cost (CLP) | 7,487,087 | 7,466,687 | 7,507,487 |
+| S5 | Unmet demand (units/year) | 70.4 | 32.5 | 108.4 |
 
 Table 11 shows the trade-off the policies make. Relative to S2, S3 reduces shortages and urgent orders with a modest increase in total cost; S4 and S5 achieve substantially fewer shortages and urgent orders, but at higher total cost. These are portfolio trade-offs, not evidence that one policy is universally preferable.
 
@@ -314,31 +314,31 @@ Because every policy is simulated on the same random draws, the paired differenc
 
 | Scenario | KPI | Mean difference vs S2 | 95% CI low | 95% CI high | Significant |
 |---|---|---|---|---|---|
-| S0 | Stockout exposure (% item-days) | 0.550 | 0.543 | 0.556 | yes |
-| S0 | Fill rate (%) | -1.61 | -1.64 | -1.57 | yes |
-| S0 | Urgent orders per year | 92.2 | 91.1 | 93.4 | yes |
-| S0 | Annual total logistic cost (CLP) | 523,621 | 517,270 | 529,972 | yes |
-| S0 | Unmet demand (units/year) | 12,625.8 | 12,376.0 | 12,875.6 | yes |
-| S1 | Stockout exposure (% item-days) | 0.011 | 0.007 | 0.015 | yes |
-| S1 | Fill rate (%) | -0.09 | -0.12 | -0.07 | yes |
-| S1 | Urgent orders per year | 2.1 | 1.4 | 2.7 | yes |
-| S1 | Annual total logistic cost (CLP) | -27,282 | -32,627 | -21,938 | yes |
-| S1 | Unmet demand (units/year) | 732.9 | 518.7 | 947.1 | yes |
-| S3 | Stockout exposure (% item-days) | -0.088 | -0.092 | -0.083 | yes |
-| S3 | Fill rate (%) | 0.26 | 0.23 | 0.29 | yes |
-| S3 | Urgent orders per year | -15.8 | -16.6 | -15.0 | yes |
-| S3 | Annual total logistic cost (CLP) | 135,981 | 129,701 | 142,262 | yes |
-| S3 | Unmet demand (units/year) | -2,033.6 | -2,258.5 | -1,808.7 | yes |
-| S4 | Stockout exposure (% item-days) | -0.235 | -0.239 | -0.231 | yes |
-| S4 | Fill rate (%) | 1.22 | 1.19 | 1.24 | yes |
-| S4 | Urgent orders per year | -43.3 | -44.0 | -42.6 | yes |
-| S4 | Annual total logistic cost (CLP) | 1,024,447 | 1,017,929 | 1,030,965 | yes |
-| S4 | Unmet demand (units/year) | -9,561.8 | -9,741.1 | -9,382.6 | yes |
-| S5 | Stockout exposure (% item-days) | -0.235 | -0.239 | -0.231 | yes |
-| S5 | Fill rate (%) | 1.22 | 1.19 | 1.24 | yes |
-| S5 | Urgent orders per year | -43.3 | -44.0 | -42.6 | yes |
-| S5 | Annual total logistic cost (CLP) | 1,024,447 | 1,017,929 | 1,030,965 | yes |
-| S5 | Unmet demand (units/year) | -9,561.8 | -9,741.1 | -9,382.6 | yes |
+| S0 | Stockout exposure (% item-days) | 0.578 | 0.548 | 0.608 | yes |
+| S0 | Fill rate (%) | -1.68 | -1.81 | -1.55 | yes |
+| S0 | Urgent orders per year | 96.8 | 91.7 | 101.9 | yes |
+| S0 | Annual total logistic cost (CLP) | 528,900 | 503,666 | 554,135 | yes |
+| S0 | Unmet demand (units/year) | 13,213.2 | 12,186.5 | 14,239.9 | yes |
+| S1 | Stockout exposure (% item-days) | 0.021 | 0.005 | 0.037 | yes |
+| S1 | Fill rate (%) | -0.24 | -0.35 | -0.12 | yes |
+| S1 | Urgent orders per year | 3.7 | 0.9 | 6.4 | yes |
+| S1 | Annual total logistic cost (CLP) | -50,006 | -75,170 | -24,842 | yes |
+| S1 | Unmet demand (units/year) | 1,882.9 | 977.3 | 2,788.4 | yes |
+| S3 | Stockout exposure (% item-days) | -0.082 | -0.101 | -0.063 | yes |
+| S3 | Fill rate (%) | 0.13 | 0.01 | 0.26 | yes |
+| S3 | Urgent orders per year | -15.4 | -18.8 | -12.0 | yes |
+| S3 | Annual total logistic cost (CLP) | 124,895 | 102,541 | 147,249 | yes |
+| S3 | Unmet demand (units/year) | -1,039.4 | -2,032.6 | -46.2 | yes |
+| S4 | Stockout exposure (% item-days) | -0.235 | -0.251 | -0.220 | yes |
+| S4 | Fill rate (%) | 1.17 | 1.08 | 1.26 | yes |
+| S4 | Urgent orders per year | -43.6 | -46.4 | -40.8 | yes |
+| S4 | Annual total logistic cost (CLP) | 1,031,534 | 1,006,769 | 1,056,298 | yes |
+| S4 | Unmet demand (units/year) | -9,227.6 | -9,955.0 | -8,500.2 | yes |
+| S5 | Stockout exposure (% item-days) | -0.235 | -0.251 | -0.220 | yes |
+| S5 | Fill rate (%) | 1.17 | 1.08 | 1.26 | yes |
+| S5 | Urgent orders per year | -43.6 | -46.4 | -40.8 | yes |
+| S5 | Annual total logistic cost (CLP) | 1,031,534 | 1,006,769 | 1,056,298 | yes |
+| S5 | Unmet demand (units/year) | -9,227.6 | -9,955.0 | -8,500.2 | yes |
 
 The optimisation buys its service improvement by moving the safety-stock budget: the highest menu factor (2.33) goes to 75 of 90 drugs under S3 and 74 under S5, while the most expensive drugs are lowered toward the bottom of the menu (Figure 4). In the reported run the S4 and S5 allocations coincide, so their simulated results are identical.
 
@@ -358,30 +358,30 @@ The stress analysis covers S0, S2, S3 and S5 under three variants: the baseline 
 
 | Scenario | Stress variant | KPI | Mean | 95% CI low | 95% CI high |
 |---|---|---|---|---|---|
-| S0 | baseline | fill_rate | 97.16 | 97.14 | 97.19 |
-| S0 | baseline | urgent_orders | 142.3 | 141.3 | 143.4 |
-| S2 | baseline | fill_rate | 98.77 | 98.75 | 98.79 |
-| S2 | baseline | urgent_orders | 50.1 | 49.4 | 50.8 |
-| S3 | baseline | fill_rate | 99.03 | 99.01 | 99.05 |
-| S3 | baseline | urgent_orders | 34.3 | 33.7 | 34.9 |
-| S5 | baseline | fill_rate | 99.99 | 99.98 | 99.99 |
-| S5 | baseline | urgent_orders | 6.8 | 6.5 | 7.1 |
-| S0 | lead times x1.5 | fill_rate | 95.34 | 95.31 | 95.37 |
-| S0 | lead times x1.5 | urgent_orders | 299.8 | 298.0 | 301.6 |
-| S2 | lead times x1.5 | fill_rate | 92.85 | 92.80 | 92.90 |
-| S2 | lead times x1.5 | urgent_orders | 303.9 | 302.1 | 305.7 |
-| S3 | lead times x1.5 | fill_rate | 93.64 | 93.59 | 93.69 |
-| S3 | lead times x1.5 | urgent_orders | 248.3 | 246.7 | 249.9 |
-| S5 | lead times x1.5 | fill_rate | 98.27 | 98.25 | 98.29 |
-| S5 | lead times x1.5 | urgent_orders | 103.9 | 102.7 | 105.0 |
-| S0 | 5% 60-day delays | fill_rate | 96.43 | 96.39 | 96.47 |
-| S0 | 5% 60-day delays | urgent_orders | 205.6 | 203.6 | 207.5 |
-| S2 | 5% 60-day delays | fill_rate | 96.92 | 96.84 | 97.00 |
-| S2 | 5% 60-day delays | urgent_orders | 135.6 | 133.4 | 137.7 |
-| S3 | 5% 60-day delays | fill_rate | 97.42 | 97.35 | 97.49 |
-| S3 | 5% 60-day delays | urgent_orders | 112.0 | 110.1 | 114.0 |
-| S5 | 5% 60-day delays | fill_rate | 99.14 | 99.11 | 99.18 |
-| S5 | 5% 60-day delays | urgent_orders | 67.5 | 65.9 | 69.1 |
+| S0 | baseline | fill_rate | 97.30 | 97.12 | 97.49 |
+| S0 | baseline | urgent_orders | 130.9 | 123.6 | 138.3 |
+| S2 | baseline | fill_rate | 98.67 | 98.46 | 98.88 |
+| S2 | baseline | urgent_orders | 49.3 | 45.7 | 52.9 |
+| S3 | baseline | fill_rate | 99.03 | 98.91 | 99.15 |
+| S3 | baseline | urgent_orders | 31.9 | 27.5 | 36.3 |
+| S5 | baseline | fill_rate | 99.99 | 99.97 | 100.00 |
+| S5 | baseline | urgent_orders | 5.3 | 2.9 | 7.6 |
+| S0 | lead times x1.5 | fill_rate | 95.30 | 95.10 | 95.50 |
+| S0 | lead times x1.5 | urgent_orders | 284.5 | 270.2 | 298.8 |
+| S2 | lead times x1.5 | fill_rate | 93.30 | 92.85 | 93.74 |
+| S2 | lead times x1.5 | urgent_orders | 290.3 | 273.6 | 306.9 |
+| S3 | lead times x1.5 | fill_rate | 93.52 | 93.31 | 93.72 |
+| S3 | lead times x1.5 | urgent_orders | 241.7 | 231.6 | 251.9 |
+| S5 | lead times x1.5 | fill_rate | 98.48 | 98.33 | 98.63 |
+| S5 | lead times x1.5 | urgent_orders | 98.5 | 91.3 | 105.6 |
+| S0 | 5% 60-day delays | fill_rate | 96.62 | 96.34 | 96.89 |
+| S0 | 5% 60-day delays | urgent_orders | 183.9 | 168.7 | 199.1 |
+| S2 | 5% 60-day delays | fill_rate | 97.46 | 96.93 | 98.00 |
+| S2 | 5% 60-day delays | urgent_orders | 127.4 | 113.1 | 141.7 |
+| S3 | 5% 60-day delays | fill_rate | 97.43 | 96.92 | 97.93 |
+| S3 | 5% 60-day delays | urgent_orders | 117.9 | 102.9 | 132.9 |
+| S5 | 5% 60-day delays | fill_rate | 99.16 | 98.95 | 99.36 |
+| S5 | 5% 60-day delays | urgent_orders | 67.1 | 55.8 | 78.3 |
 
 Under the longer-lead-time variant the ranking of policies changes: S2 falls below the current rules (S0) on fill rate, while the optimised policies keep an advantage. The stress results therefore qualify the baseline comparison: the risk-informed lookup rule is tuned to the observed lead times and degrades faster than the optimised allocation when they worsen.
 
@@ -397,54 +397,54 @@ Changing K affects both the order quantity and ordering cost, and the optimiser 
 
 | Scenario | K sensitivity | KPI | Mean | 95% CI low | 95% CI high |
 |---|---|---|---|---|---|
-| S0 | K_x0.5 | fill_rate | 96.58 | 96.55 | 96.60 |
-| S0 | K_x0.5 | total_cost | 5,288,127 | 5,284,676 | 5,291,579 |
-| S1 | K_x0.5 | fill_rate | 98.54 | 98.52 | 98.56 |
-| S1 | K_x0.5 | total_cost | 4,746,113 | 4,742,282 | 4,749,944 |
-| S2 | K_x0.5 | fill_rate | 98.66 | 98.64 | 98.68 |
-| S2 | K_x0.5 | total_cost | 4,777,760 | 4,774,015 | 4,781,505 |
-| S3 | K_x0.5 | fill_rate | 98.88 | 98.87 | 98.90 |
-| S3 | K_x0.5 | total_cost | 4,911,871 | 4,908,063 | 4,915,678 |
-| S4 | K_x0.5 | fill_rate | 99.98 | 99.98 | 99.98 |
-| S4 | K_x0.5 | total_cost | 5,788,868 | 5,784,827 | 5,792,909 |
-| S5 | K_x0.5 | fill_rate | 99.98 | 99.98 | 99.98 |
-| S5 | K_x0.5 | total_cost | 5,788,868 | 5,784,827 | 5,792,909 |
-| S0 | K_x1 | fill_rate | 97.16 | 97.14 | 97.19 |
-| S0 | K_x1 | total_cost | 6,987,681 | 6,982,433 | 6,992,930 |
-| S1 | K_x1 | fill_rate | 98.68 | 98.65 | 98.70 |
-| S1 | K_x1 | total_cost | 6,436,778 | 6,430,923 | 6,442,633 |
-| S2 | K_x1 | fill_rate | 98.77 | 98.75 | 98.79 |
-| S2 | K_x1 | total_cost | 6,464,060 | 6,458,493 | 6,469,628 |
-| S3 | K_x1 | fill_rate | 99.03 | 99.01 | 99.05 |
-| S3 | K_x1 | total_cost | 6,600,042 | 6,594,340 | 6,605,744 |
-| S4 | K_x1 | fill_rate | 99.99 | 99.98 | 99.99 |
-| S4 | K_x1 | total_cost | 7,488,507 | 7,482,849 | 7,494,166 |
-| S5 | K_x1 | fill_rate | 99.99 | 99.98 | 99.99 |
-| S5 | K_x1 | total_cost | 7,488,507 | 7,482,849 | 7,494,166 |
-| S0 | K_x5 | fill_rate | 98.40 | 98.38 | 98.42 |
-| S0 | K_x5 | total_cost | 15,619,199 | 15,601,660 | 15,636,737 |
-| S1 | K_x5 | fill_rate | 99.31 | 99.30 | 99.33 |
-| S1 | K_x5 | total_cost | 15,397,545 | 15,378,899 | 15,416,190 |
-| S2 | K_x5 | fill_rate | 99.38 | 99.36 | 99.40 |
-| S2 | K_x5 | total_cost | 15,376,436 | 15,357,508 | 15,395,364 |
-| S3 | K_x5 | fill_rate | 99.50 | 99.48 | 99.51 |
-| S3 | K_x5 | total_cost | 15,365,459 | 15,347,074 | 15,383,845 |
-| S4 | K_x5 | fill_rate | 99.99 | 99.99 | 99.99 |
-| S4 | K_x5 | total_cost | 16,172,071 | 16,154,362 | 16,189,781 |
-| S5 | K_x5 | fill_rate | 99.99 | 99.99 | 99.99 |
-| S5 | K_x5 | total_cost | 16,172,071 | 16,154,362 | 16,189,781 |
-| S0 | K_x25 | fill_rate | 98.96 | 98.94 | 98.98 |
-| S0 | K_x25 | total_cost | 44,530,639 | 44,453,327 | 44,607,951 |
-| S1 | K_x25 | fill_rate | 99.66 | 99.65 | 99.67 |
-| S1 | K_x25 | total_cost | 44,849,227 | 44,765,941 | 44,932,513 |
-| S2 | K_x25 | fill_rate | 99.68 | 99.66 | 99.69 |
-| S2 | K_x25 | total_cost | 44,730,500 | 44,646,946 | 44,814,054 |
-| S3 | K_x25 | fill_rate | 99.75 | 99.74 | 99.76 |
-| S3 | K_x25 | total_cost | 43,890,546 | 43,808,459 | 43,972,634 |
-| S4 | K_x25 | fill_rate | 99.99 | 99.99 | 99.99 |
-| S4 | K_x25 | total_cost | 43,687,359 | 43,607,467 | 43,767,251 |
-| S5 | K_x25 | fill_rate | 99.99 | 99.99 | 99.99 |
-| S5 | K_x25 | total_cost | 43,687,359 | 43,607,467 | 43,767,251 |
+| S0 | K_x0.5 | fill_rate | 96.63 | 96.45 | 96.81 |
+| S0 | K_x0.5 | total_cost | 5,306,323 | 5,275,578 | 5,337,068 |
+| S1 | K_x0.5 | fill_rate | 98.58 | 98.43 | 98.73 |
+| S1 | K_x0.5 | total_cost | 4,753,330 | 4,720,365 | 4,786,295 |
+| S2 | K_x0.5 | fill_rate | 98.69 | 98.54 | 98.85 |
+| S2 | K_x0.5 | total_cost | 4,783,576 | 4,744,888 | 4,822,264 |
+| S3 | K_x0.5 | fill_rate | 98.91 | 98.79 | 99.02 |
+| S3 | K_x0.5 | total_cost | 4,923,456 | 4,893,406 | 4,953,507 |
+| S4 | K_x0.5 | fill_rate | 99.99 | 99.98 | 100.00 |
+| S4 | K_x0.5 | total_cost | 5,779,872 | 5,736,927 | 5,822,818 |
+| S5 | K_x0.5 | fill_rate | 99.99 | 99.98 | 100.00 |
+| S5 | K_x0.5 | total_cost | 5,779,872 | 5,736,927 | 5,822,818 |
+| S0 | K_x1 | fill_rate | 97.30 | 97.12 | 97.49 |
+| S0 | K_x1 | total_cost | 7,003,733 | 6,962,625 | 7,044,840 |
+| S1 | K_x1 | fill_rate | 98.51 | 98.30 | 98.73 |
+| S1 | K_x1 | total_cost | 6,426,928 | 6,390,656 | 6,463,199 |
+| S2 | K_x1 | fill_rate | 98.67 | 98.46 | 98.88 |
+| S2 | K_x1 | total_cost | 6,461,982 | 6,422,354 | 6,501,611 |
+| S3 | K_x1 | fill_rate | 99.03 | 98.91 | 99.15 |
+| S3 | K_x1 | total_cost | 6,622,820 | 6,574,350 | 6,671,290 |
+| S4 | K_x1 | fill_rate | 99.99 | 99.97 | 100.00 |
+| S4 | K_x1 | total_cost | 7,482,638 | 7,431,361 | 7,533,915 |
+| S5 | K_x1 | fill_rate | 99.99 | 99.97 | 100.00 |
+| S5 | K_x1 | total_cost | 7,482,638 | 7,431,361 | 7,533,915 |
+| S0 | K_x5 | fill_rate | 98.41 | 98.26 | 98.56 |
+| S0 | K_x5 | total_cost | 15,637,168 | 15,470,403 | 15,803,933 |
+| S1 | K_x5 | fill_rate | 99.25 | 99.10 | 99.40 |
+| S1 | K_x5 | total_cost | 15,446,385 | 15,308,511 | 15,584,258 |
+| S2 | K_x5 | fill_rate | 99.34 | 99.23 | 99.45 |
+| S2 | K_x5 | total_cost | 15,458,592 | 15,319,312 | 15,597,871 |
+| S3 | K_x5 | fill_rate | 99.57 | 99.44 | 99.69 |
+| S3 | K_x5 | total_cost | 15,431,612 | 15,272,936 | 15,590,289 |
+| S4 | K_x5 | fill_rate | 99.99 | 99.99 | 100.00 |
+| S4 | K_x5 | total_cost | 16,238,023 | 16,069,102 | 16,406,945 |
+| S5 | K_x5 | fill_rate | 99.99 | 99.99 | 100.00 |
+| S5 | K_x5 | total_cost | 16,238,023 | 16,069,102 | 16,406,945 |
+| S0 | K_x25 | fill_rate | 99.13 | 98.97 | 99.29 |
+| S0 | K_x25 | total_cost | 44,725,334 | 44,075,366 | 45,375,303 |
+| S1 | K_x25 | fill_rate | 99.65 | 99.57 | 99.73 |
+| S1 | K_x25 | total_cost | 45,059,101 | 44,340,346 | 45,777,855 |
+| S2 | K_x25 | fill_rate | 99.70 | 99.62 | 99.78 |
+| S2 | K_x25 | total_cost | 44,997,693 | 44,231,876 | 45,763,511 |
+| S3 | K_x25 | fill_rate | 99.75 | 99.67 | 99.84 |
+| S3 | K_x25 | total_cost | 43,957,678 | 43,308,393 | 44,606,963 |
+| S4 | K_x25 | fill_rate | 99.99 | 99.99 | 100.00 |
+| S4 | K_x25 | total_cost | 43,859,565 | 43,137,506 | 44,581,625 |
+| S5 | K_x25 | fill_rate | 99.99 | 99.99 | 100.00 |
+| S5 | K_x25 | total_cost | 43,859,565 | 43,137,506 | 44,581,625 |
 
 ![Figure 6. Annual total cost across ordering-cost sensitivity levels.](figures/fig_sens_K_total_cost.png)
 
@@ -456,18 +456,18 @@ The urgent-order mechanism rests on one assumption without data (A-12): a 3-day 
 
 | Scenario | Urgent-order lead time (days) | Urgent orders per year | 95% CI low | 95% CI high |
 |---|---|---|---|---|
-| S0 | 2 | 200.7 | 199.0 | 202.3 |
-| S0 | 3 | 142.3 | 141.3 | 143.4 |
-| S0 | 7 | 70.8 | 70.3 | 71.3 |
-| S2 | 2 | 66.4 | 65.4 | 67.4 |
-| S2 | 3 | 50.1 | 49.4 | 50.8 |
-| S2 | 7 | 30.4 | 30.0 | 30.8 |
-| S3 | 2 | 45.5 | 44.7 | 46.3 |
-| S3 | 3 | 34.3 | 33.7 | 34.9 |
-| S3 | 7 | 21.6 | 21.3 | 21.9 |
-| S5 | 2 | 9.8 | 9.3 | 10.3 |
-| S5 | 3 | 6.8 | 6.5 | 7.1 |
-| S5 | 7 | 3.8 | 3.6 | 4.0 |
+| S0 | 2 | 182.1 | 169.2 | 194.9 |
+| S0 | 3 | 130.9 | 123.6 | 138.3 |
+| S0 | 7 | 65.6 | 61.5 | 69.7 |
+| S2 | 2 | 67.3 | 59.4 | 75.2 |
+| S2 | 3 | 49.3 | 45.7 | 52.9 |
+| S2 | 7 | 28.4 | 25.7 | 31.1 |
+| S3 | 2 | 39.7 | 33.0 | 46.4 |
+| S3 | 3 | 31.9 | 27.5 | 36.3 |
+| S3 | 7 | 20.2 | 17.4 | 23.0 |
+| S5 | 2 | 7.7 | 4.0 | 11.4 |
+| S5 | 3 | 5.3 | 2.9 | 7.6 |
+| S5 | 7 | 3.0 | 1.8 | 4.2 |
 
 ## 7.5 Sustainability proxy
 
@@ -477,17 +477,17 @@ Following the paper's proxy (assumption A-14), every urgent order avoided saves 
 
 | Scenario | CO2 avoided (kg/year) | 95% CI | Waste avoided (kg/year) | 95% CI |
 |---|---|---|---|---|
-| S1 | 4,509 | [4,452, 4,566] | 180.4 | [178.1, 182.6] |
-| S2 | 4,612 | [4,555, 4,669] | 184.5 | [182.2, 186.8] |
-| S3 | 5,403 | [5,345, 5,460] | 216.1 | [213.8, 218.4] |
-| S4 | 6,776 | [6,723, 6,830] | 271.0 | [268.9, 273.2] |
-| S5 | 6,776 | [6,723, 6,830] | 271.0 | [268.9, 273.2] |
+| S1 | 4,656 | [4,382, 4,930] | 186.2 | [175.3, 197.2] |
+| S2 | 4,840 | [4,583, 5,097] | 193.6 | [183.3, 203.9] |
+| S3 | 5,611 | [5,371, 5,851] | 224.4 | [214.8, 234.0] |
+| S4 | 7,020 | [6,791, 7,249] | 280.8 | [271.7, 289.9] |
+| S5 | 7,020 | [6,791, 7,249] | 280.8 | [271.7, 289.9] |
 
 # 8 Discussion
 
 From an Operations Research perspective, the optimisation makes the allocation trade-off explicit: a fixed safety-stock value can be redistributed toward drugs with higher expected shortage impact. The simulation indicates that lower unmet demand and fewer urgent orders can require higher holding and total logistics cost. The goal programme's service targets are policy choices, not clinical thresholds established by this dataset.
 
-From a healthcare perspective, fewer stockout days and urgent purchases may support more reliable availability of oncology medicines. The model does not observe patient outcomes or treatment delays, so availability metrics cannot be interpreted as measured clinical benefit. The CO2 and waste results are linear proxies based on urgent orders avoided, not measured environmental impacts: under the paper's factors, S5 avoids about 6,776 kg of CO2 per year relative to S0 (Section 7.5), which says nothing about the hospital's actual emissions.
+From a healthcare perspective, fewer stockout days and urgent purchases may support more reliable availability of oncology medicines. The model does not observe patient outcomes or treatment delays, so availability metrics cannot be interpreted as measured clinical benefit. The CO2 and waste results are linear proxies based on urgent orders avoided, not measured environmental impacts: under the paper's factors, S5 avoids about 7,020 kg of CO2 per year relative to S0 (Section 7.5), which says nothing about the hospital's actual emissions.
 
 Important limitations include uncertain ordering-cost interpretation; incomplete free-text event matching; the mismatch between the June 2025 inventory snapshot and 2023-2024 demand; proxy assumptions for demand and urgent replenishment; and discrepancies between the source paper and dataset. The results are therefore a reproducible decision-support comparison, not a validated operational prescription.
 
@@ -515,7 +515,7 @@ The project reproduces pooled lead-time statistics and most dataset segment labe
 
 # 10 Conclusion and future work
 
-The study reproduces the broad direction that risk-informed replenishment improves on the institutional baseline: mean fill rate rises from 97.16% under S0 to 98.77% under S2. Budget-constrained service-factor allocation can further reduce urgent orders (from 50.1 under S2 to 6.8 under S5), but the total cost also rises (from 6,464,060 CLP to 7,488,507 CLP in the reported run). Thus the modification uses the budget differently and can improve service, but it does not dominate the baseline policy on every objective.
+The study reproduces the broad direction that risk-informed replenishment improves on the institutional baseline: mean fill rate rises from 97.14% under S0 to 98.82% under S2. Budget-constrained service-factor allocation can further reduce urgent orders (from 49.5 under S2 to 5.9 under S5), but the total cost also rises (from 6,455,553 CLP to 7,487,087 CLP in the reported run). Thus the modification uses the budget differently and can improve service, but it does not dominate the baseline policy on every objective.
 
 Future work should verify the meaning and unit of the procurement cost with the hospital, resolve the source-data discrepancies and event matches, test the proposed policies against operational inventory and patient-flow records, and evaluate clinical and environmental outcomes using measured data rather than proxies.
 
@@ -595,14 +595,14 @@ B = sum_i p_i * z_i(S2) * sigma_i          ES_ik = sigma_i * G(z_k)
 S4 works on the lead-time-aware basis of S5 with the same budget B. Deviations d1-, d2-, d3+ >= 0 measure the shortfall from two service targets and the overrun of the budget:
 
 ```
-G1: fill rate of A-class drugs >= 0.97:  sum_{i in A} D_i (1 - ES_i/Q_i) + d1- >= 0.97 * sum_{i in A} D_i
+G1: fill rate of A-class drugs >= 0.93:  sum_{i in A} D_i (1 - ES_i/Q_i) + d1- >= 0.93 * sum_{i in A} D_i
 G2: overall fill rate >= 0.95:  sum_i D_i (1 - ES_i/Q_i) + d2- >= 0.95 * sum_i D_i
 G3: safety-stock value <= B:  sum_i p_i z_i sigma_i - d3+ <= B
 
 W1 (balanced):        minimise 100*d1-/t1 + 100*d2-/t2 + d3+/B
 W2 (service-first):   minimise 1000*d1-/t1 + 500*d2-/t2 + d3+/B   (sensitivity)
 
-t1 = 0.97 * sum_{i in A} D_i    t2 = 0.95 * sum_i D_i
+t1 = 0.93 * sum_{i in A} D_i    t2 = 0.95 * sum_i D_i
 ```
 
 With EOQ-sized cycles the expected per-cycle fill rates are already about 99.8%, so the three goals are met with zero deviation and many allocations remain optimal. Both weight sets therefore carry an exact two-stage lexicographic solve: stage 1 minimises the weighted deviations; stage 2 holds them at that optimum and minimises the weighted expected shortage (the S3/S5 objective on the same basis). Among zero-deviation solutions the solver then deterministically sends service to high-risk, high-weight drugs first instead of stopping at an arbitrary vertex. W1 becomes scenario S4; W2 is reported as a sensitivity (the two coincide in the reported run).

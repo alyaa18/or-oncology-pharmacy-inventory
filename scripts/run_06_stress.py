@@ -10,6 +10,9 @@ DEPENDS ON : orinv.stress_sensitivity, orinv.simulation.
 OWNER   : B
 
     python scripts/run_06_stress.py [--reps 1000] [--quick]
+
+--quick uses 15 replications: the stress/sensitivity tables keep their full
+structure (the paper reads them) but with wide CIs. Final numbers: full run.
 """
 
 from __future__ import annotations
@@ -34,7 +37,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--reps", type=int, default=config.R_REPLICATIONS)
     ap.add_argument("--quick", action="store_true", help="small run for smoke tests")
     args = ap.parse_args(argv)
-    n_rep = 60 if args.quick else args.reps
+    n_rep = 15 if args.quick else args.reps   # quick: fewer reps, same table structure
 
     items, monthly, lt_samples, costs = load_inputs()
     on_hand = items["stock_jun2025"].to_numpy(dtype=float)

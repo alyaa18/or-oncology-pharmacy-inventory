@@ -5,7 +5,7 @@ PURPOSE : Reusable library code (data preparation, segmentation, LRI, inventory
 INPUTS  : Files under data/raw (Zenodo dataset).
 OUTPUTS : Processed CSV/JSON artefacts and result tables.
 DEPENDS ON : pandas, numpy, scipy, matplotlib, pulp, python-docx.
-USED BY : scripts/run_*.py, notebooks/, tests/.
+USED BY : scripts/run_*.py, tests/.
 """
 
 __version__ = "1.0.0"

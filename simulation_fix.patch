@@ -1,5 +1,0 @@
---- a/src/orinv/simulation.py
-+++ b/src/orinv/simulation.py
-@@ -238 +238 @@
--    exposure = stockout_days_item.sum(axis=1) / (n_items * total_days)
-+    exposure = stockout_days_item.sum(axis=1) / (n_items * (total_days - warmup))
